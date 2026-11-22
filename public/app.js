@@ -7731,6 +7731,56 @@
     if (prefGet(CHART_TAB_KEY) === '1') applyChartInTab(true);
   }
 
+  // ---- Research tab: logic and references (from references.js) ----
+  function renderReferences() {
+    var list = document.getElementById('refsList'), sum = document.getElementById('refsSummary');
+    var REF = window.References;
+    if (!list || !REF) return;
+    list.innerHTML = ''; if (sum) sum.innerHTML = '';
+    var byType = {}, byStatus = {}, total = 0;
+    REF.CATEGORIES.forEach(function (cat) {
+      cat.rules.forEach(function (r) { total++; byType[r.type] = (byType[r.type] || 0) + 1; byStatus[r.status] = (byStatus[r.status] || 0) + 1; });
+    });
+    if (sum) {
+      sum.appendChild(spanText(total + ' rules', 'refs-chip'));
+      Object.keys(REF.TYPES).forEach(function (k) { if (byType[k]) sum.appendChild(spanText(REF.TYPES[k] + ': ' + byType[k], 'refs-chip')); });
+      Object.keys(REF.STATUS).forEach(function (k) { if (byStatus[k]) sum.appendChild(spanText(REF.STATUS[k] + ': ' + byStatus[k], 'refs-chip refs-status-' + k)); });
+    }
+    REF.CATEGORIES.forEach(function (cat) {
+      var det = document.createElement('details');
+      det.className = 'refs-cat';
+      var s = document.createElement('summary');
+      s.textContent = cat.name;
+      var toVerify = cat.rules.filter(function (r) { return r.status === 'verify'; }).length;
+      s.appendChild(spanText(cat.rules.length + ' rules' + (toVerify ? ', ' + toVerify + ' to verify' : ''), 'refs-count'));
+      det.appendChild(s);
+      var wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      var table = document.createElement('table');
+      table.className = 'refs-table';
+      var head = document.createElement('tr');
+      ['Logic / rule', 'Source type', 'Reference', 'Status'].forEach(function (h) { var th = document.createElement('th'); th.textContent = h; head.appendChild(th); });
+      var thead = document.createElement('thead'); thead.appendChild(head); table.appendChild(thead);
+      var tbody = document.createElement('tbody');
+      cat.rules.forEach(function (r) {
+        var tr = document.createElement('tr');
+        var c1 = document.createElement('td');
+        c1.appendChild(document.createTextNode(r.rule));
+        c1.appendChild(spanText(r.where, 'refs-note refs-where'));
+        var c2 = document.createElement('td'); c2.className = 'refs-type'; c2.textContent = REF.TYPES[r.type] || r.type;
+        var c3 = document.createElement('td'); c3.textContent = r.ref;
+        if (r.note) c3.appendChild(spanText(r.note, 'refs-note'));
+        var c4 = document.createElement('td'); c4.appendChild(spanText(REF.STATUS[r.status] || r.status, 'refs-status refs-status-' + r.status));
+        [c1, c2, c3, c4].forEach(function (c) { tr.appendChild(c); });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      det.appendChild(wrap);
+      list.appendChild(det);
+    });
+  }
+
   function initNetworkToggle() {
     var box = document.getElementById('networkToggle');
     if (!box || box.__wired) return;
@@ -7827,6 +7877,7 @@
     initChartViewSwitch();
     initChartExpandToggle();
     initNetworkToggle();
+    renderReferences();
     initDashaActivationToggle();
     initFoldersToggle();
     initNakToggle();

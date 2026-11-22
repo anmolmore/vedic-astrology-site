@@ -1087,6 +1087,23 @@
   .tr-cell { fill: var(--bg2); stroke: var(--line); stroke-width: 1; }
   .tr-sign { font-size: 14px; fill: var(--muted); }
   .tr-transit { font-size: 16px; fill: var(--text); }
+  /* Research tab: logic and references */
+  .refs-block { margin: 18px 0 10px; }
+  .refs-summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+  .refs-chip { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg2); }
+  .refs-cat { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 8px; background: var(--bg2); }
+  .refs-cat > summary { cursor: pointer; padding: 7px 10px; font-weight: 600; font-size: 13.5px; }
+  .refs-cat > summary .refs-count { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
+  .refs-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .refs-table th, .refs-table td { text-align: left; vertical-align: top; padding: 5px 8px; border-top: 1px solid var(--line); }
+  .refs-table th { color: var(--muted); font-weight: 600; font-size: 11.5px; }
+  .refs-note { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .refs-where { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+  .refs-type { white-space: nowrap; }
+  .refs-status { white-space: nowrap; font-size: 11.5px; padding: 1px 7px; border-radius: 999px; }
+  .refs-status-checked { background: #e3f1e8; color: #1d6b46; }
+  .refs-status-verify { background: #fbefd9; color: #8a5a10; }
+  .refs-status-na { background: var(--panel2); color: var(--muted); }
   /* Gandanta: red junction lines where water gives way to fire, and a red
      underline on any planet within 3°20′ of one. */
   .gandanta-line { stroke: #d23b3b; stroke-width: 3; stroke-linecap: round; pointer-events: none; }
@@ -2836,6 +2853,17 @@
           <button type="submit" class="fc-edit research-ask-btn">Ask</button>
         </form>
         <div class="research-latest hidden" id="researchLatest"></div>
+      </div>
+
+      <div class="refs-block">
+        <h3>Logic and references</h3>
+        <p class="sub-note">Every rule the app applies, by category, with the source it rests on. The primary text is
+        <em>Brihat Parasara Hora Sastra</em>, tr. Girish Chand Sharma (Sagar Publications, 2006, two volumes). Chapter
+        numbers differ between translations, so a BPHS chapter is given only where it has been checked against this
+        edition's table of contents; the rest are marked <b>To verify</b>. Rules from other classics, modern authors,
+        reference software, popular practice or this app's own conventions are named as such.</p>
+        <div class="refs-summary" id="refsSummary"></div>
+        <div id="refsList"></div>
       </div>
 
       <div class="research-history" id="researchHistory"></div>
