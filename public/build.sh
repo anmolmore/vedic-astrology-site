@@ -24,6 +24,9 @@ cd "$(dirname "$0")"
   cat remedy-data.js
   echo '</script>'
   echo '<script>'
+  cat references.js
+  echo '</script>'
+  echo '<script>'
   cat app.js
   echo '</script>'
   cat shell_tail.html

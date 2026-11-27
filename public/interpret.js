@@ -2304,6 +2304,54 @@
     10: ['Sun', 'Mercury', 'Jupiter', 'Saturn'], 11: ['Jupiter'], 12: ['Saturn']
   };
 
+  // ---- Bhavat Bhavam: "the house from the house" ----
+  // The Nth house counted from house N (house N itself is 1), i.e. 2N−1 mod 12.
+  // The 1st is its own bhavat bhavam. How far to read each derivation is the
+  // app's own convention (BHAVAT_BHAVAM_MEANING); entries marked classic are
+  // the widely agreed ones, the rest are extensions and are labelled so.
+  function bhavatBhavamHouse(h) { return ((2 * (h - 1)) % 12) + 1; }
+  var BHAVAT_BHAVAM_MEANING = {
+    2: { classic: false, text: 'the effort and initiative the family’s wealth rests on' },
+    3: { classic: true, text: 'a second younger sibling, the sibling’s own sibling' },
+    4: { classic: true, text: 'the mother’s own mother, the maternal grandmother' },
+    5: { classic: true, text: 'a child’s own children, the grandchildren' },
+    6: { classic: false, text: 'whether service, debt and rivalry resolve into gain' },
+    7: { classic: true, text: 'the spouse’s own partner, which is the native: the marriage is judged from the self' },
+    8: { classic: true, text: 'the staying power behind life itself: the 3rd is the classical house of longevity, the 8th from the 8th' },
+    9: { classic: true, text: 'the father’s own father, the grandfather' },
+    10: { classic: false, text: 'the dealings with other people that a career depends on' },
+    11: { classic: false, text: 'the fortune that gains rest on' },
+    12: { classic: false, text: 'whether loss and spending come back as gain' }
+  };
+
+  // The reading for house -> its bhavat bhavam: the derived house's sign,
+  // lord (dignity, placement), occupants, Bhava Bala rank and the tallied
+  // verdict. Shared by the house chain's rung 12 and by the Bhava Bala
+  // framework's house row, so the two never drift. rankOf maps house -> its
+  // Bhava Bala rank (1 = strongest), or is empty when unavailable.
+  function bhavatBhavamReading(house, result, H, beneficMap, rankOf) {
+    var E = H.engine, ascSign = result.ascendant.signIndex;
+    var h2 = bhavatBhavamHouse(house);
+    var signIdx = (ascSign + h2 - 1) % 12;
+    var lord = E.SIGN_LORDS[signIdx], lp = result.planets[lord];
+    var occ = H.PLANET_ORDER.filter(function (q) { return result.planets[q].signIndex === signIdx; });
+    function ben(q) { return NODES[q] ? false : !!beneficMap[q]; }
+    var dig = dignityVote(lord, result, H);
+    var cls = classesOf(lp.house);
+    var place = cls.indexOf('dusthana') >= 0 ? -1
+      : (cls.indexOf('kendra') >= 0 || cls.indexOf('trikona') >= 0) ? 1 : 0;
+    var occVote = Math.max(-1, Math.min(1, occ.filter(ben).length - occ.filter(function (q) { return !ben(q); }).length));
+    var rank = (rankOf && rankOf[h2]) || null;
+    var rankVote = rank ? (rank <= 4 ? 1 : rank >= 9 ? -1 : 0) : 0;
+    var score = dig.v + place + occVote + rankVote;
+    return {
+      house: house, h2: h2, sign: E.SIGNS[signIdx], lord: lord, lordHouse: lp.house, dig: dig,
+      place: place, occ: occ, occVote: occVote, rank: rank, score: score,
+      verdict: score >= 2 ? 'supports' : score <= -2 ? 'undermines' : 'neutral',
+      meaning: BHAVAT_BHAVAM_MEANING[house] || null
+    };
+  }
+
   function bhavaChain(house, result, sb, H) {
     var E = H.engine;
     var ascSign = result.ascendant.signIndex;
@@ -2323,7 +2371,7 @@
     // (Bhava Drishti) — both already on hand as sb/result. Ranked against the
     // other eleven houses so rung 10 and the summary can say *how* strong,
     // not just a raw Virupa figure.
-    var myBala = null, myBalaRank = null;
+    var myBala = null, myBalaRank = null, balaAllMap = null, balaRankOf = {};
     if (!noDeg && sb && sb.results && H.Shadbala && typeof H.Shadbala.bhavaBala === 'function') {
       try {
         var balaLongitudes = {};
@@ -2336,11 +2384,12 @@
           ascLon: result.ascendant.longitude, mcLon: sb.context && sb.context.midheaven, isDay: sb.context && sb.context.isDay
         });
         myBala = balaAll[house];
+        balaAllMap = balaAll;
         var balaRanked = [];
         for (var bh = 1; bh <= 12; bh++) balaRanked.push(balaAll[bh]);
         balaRanked.sort(function (a, b) { return b.total - a.total; });
-        balaRanked.forEach(function (b, idx) { if (b.house === house) myBalaRank = idx + 1; });
-      } catch (balaErr) { myBala = null; myBalaRank = null; }
+        balaRanked.forEach(function (b, idx) { balaRankOf[b.house] = idx + 1; if (b.house === house) myBalaRank = idx + 1; });
+      } catch (balaErr) { myBala = null; myBalaRank = null; balaAllMap = null; balaRankOf = {}; }
     }
 
     var rungs = [], T = {};
@@ -2833,6 +2882,42 @@
       (nextAd ? ' Next window: ' + tag(H.fmtDate(nextAd.start), nextAd.maha + '–' + nextAd.antar) + '.' : ''));
     }
 
+    // ---- 12 · Bhavat Bhavam (house counted from itself) ----
+    var bbH = bhavatBhavamHouse(house), bbVerdict = null;
+    if (bbH === house) {
+      add('12 · Bhavat Bhavam',
+        'The 1st counted from the 1st is the 1st — no separate house',
+        'The lagna is its own bhavat bhavam, so there is no second house to consult: the reading above already is the whole of it.',
+        'The 1st stands on its own.',
+        'The ' + tag(HOUSE_KEYWORD[house], ord(house) + ' house') + ' is its own ' + tag('anchor', 'bhavat bhavam') + '.');
+    } else {
+      var bbR = bhavatBhavamReading(house, result, H, benefic, balaRankOf);
+      var bbSign = bbR.sign, bbLord = bbR.lord, bbLp = result.planets[bbLord], bbOcc = bbR.occ, bbMean = bbR.meaning,
+          bbDig = bbR.dig, bbLordPlace = bbR.place, bbOccVote = bbR.occVote, bbBalaRank = bbR.rank, bbScore = bbR.score;
+      bbVerdict = bbR.verdict;
+      var bbBala = balaAllMap ? balaAllMap[bbH] : null;
+      add('12 · Bhavat Bhavam',
+        'House ' + bbH + ' (' + bbSign + ') — the ' + ord(house) + ' from the ' + ord(house) + ' · lord ' + bbLord + ' ' + bbDig.text +
+        ', in house ' + bbLp.house + (bbOcc.length ? ' · occupants ' + list(bbOcc) : ' · empty') +
+        (bbBala ? ' · Bhava Bala ' + n2(bbBala.rupa) + ' Rūpa, rank ' + bbBalaRank + ' of 12' : '') +
+        ' · reads ' + bbVerdict,
+        'Counting from this house as if it were a lagna, the ' + ord(house) + ' house from it is the ' + ord(bbH) +
+        ' (' + bbSign + '). It stands for ' + bbMean.text + (bbMean.classic ? '' : ' (an extension of the principle, not a classical assignment)') +
+        '. A house is judged by its own state and by the house it points to: ' +
+        'the lord ' + bbLord + ' is ' + bbDig.text + ' and sits in house ' + bbLp.house +
+        (bbLordPlace === 1 ? ', a kendra or trikona, which supports it' : bbLordPlace === -1 ? ', a dusthana, which costs it' : '') + '. ' +
+        (bbOcc.length ? 'It holds ' + list(bbOcc) + ', ' + (bbOccVote > 0 ? 'on balance helpful. ' : bbOccVote < 0 ? 'on balance hard. ' : 'helpful and hard in equal measure. ') : 'It is empty, so it rests on its lord. ') +
+        (bbBala ? 'Its measured Bhava Bala is ' + n2(bbBala.rupa) + ' Rūpa, ' + ord(bbBalaRank) + ' of the twelve. ' : '') +
+        'Tallied on the app’s convention (lord’s dignity, lord’s house, occupants, Bhava Bala rank; each −1 to +1) this reads ' +
+        bbVerdict + ' for house ' + house + ' (score ' + signedVote(bbScore) + '). This is an interpretive layer, not a measured strength.',
+        (bbVerdict === 'supports' ? 'The house it points to is well placed, which backs this one.'
+          : bbVerdict === 'undermines' ? 'The house it points to is under strain, which weakens this one.'
+          : 'The house it points to neither helps nor hurts much.') +
+        ' (It stands for ' + bbMean.text + '.)',
+        'The ' + tag(HOUSE_KEYWORD[house], ord(house) + ' house') + ' leans on the ' + tag(HOUSE_KEYWORD[bbH], ord(bbH) + ' house') +
+        ', and that ' + tag(bbVerdict === 'supports' ? 'backs it' : bbVerdict === 'undermines' ? 'drags it' : 'stays level', 'score ' + signedVote(bbScore)) + '.');
+    }
+
     // ---- compounded ----
     var sum = [];
     sum.push('House ' + house + ' in ' + sign + (occ.length ? ', holding ' + list(occ) : ', empty') +
@@ -2850,6 +2935,8 @@
     if (lres) sum.push(lres.percent >= 100
       ? 'The lord clears its minimum, so the house delivers rather than merely promises.'
       : 'The lord falls short of its minimum, so the house reads better on paper than it performs.');
+    if (bbVerdict) sum.push('Counted from itself (bhavat bhavam) it points to the ' + ord(bbH) + ' house, which ' +
+      (bbVerdict === 'supports' ? 'backs it.' : bbVerdict === 'undermines' ? 'is under strain and weakens it.' : 'neither helps nor hurts it much.'));
     if (myBala && myBalaRank) sum.push('Its measured Bhava Bala is ' + n2(myBala.rupa) + ' Rūpa — the ' +
       ord(myBalaRank) + ' strongest of the twelve houses.');
 
@@ -2878,7 +2965,14 @@
       }
     }
 
-    var tensions = ['karako', 'lordDusthana', 'bhavatBhavam', 'aspectModel', 'quiet', 'maraka', 'balaDivergence']
+    if (bbVerdict === 'undermines' && lres && lres.percent >= 100) {
+      T.bhavatBhavamHouse = 'The lord of house ' + house + ' clears its Shadbala minimum, yet the house it points to by bhavat bhavam (the ' + ord(bbH) +
+        ') is under strain — the house looks capable on its own and is undercut from the house it rests on.';
+    } else if (bbVerdict === 'supports' && lres && lres.percent < 100) {
+      T.bhavatBhavamHouse = 'The lord of house ' + house + ' falls short of its Shadbala minimum, yet the house it points to by bhavat bhavam (the ' + ord(bbH) +
+        ') is well placed — the support from there partly offsets the weak lord.';
+    }
+    var tensions = ['karako', 'lordDusthana', 'bhavatBhavam', 'bhavatBhavamHouse', 'aspectModel', 'quiet', 'maraka', 'balaDivergence']
       .map(function (k) { return T[k]; }).filter(Boolean);
 
     var bsimp = [];
@@ -4142,12 +4236,18 @@
       : (allTone(before, false) && allTone(after, false)) ? 'Papa Kartari: malefics on both sides (' + list(before) + ' behind, ' + list(after) + ' ahead).'
       : 'Mixed: ' + list(before) + ' behind, ' + list(after) + ' ahead.';
     hg.push({ dim: 'House hemmed in by benefics or malefics (Kartari)', cond: kartari, note: 'Not scored.' });
-    var bbHouse = ((2 * (house - 1)) % 12) + 1;
+    var bbHouse = bhavatBhavamHouse(house);
     if (bbHouse !== house) {
-      var bbLord = E2.SIGN_LORDS[(ascSign + bbHouse - 1) % 12];
+      var bbRankOf = {};
+      ranked.forEach(function (hh, idx) { bbRankOf[hh] = idx + 1; });
+      var bbR = bhavatBhavamReading(house, result, H, beneficMap, bbRankOf);
       hg.push({ dim: 'The house counted from itself (Bhavat Bhavam)',
-        cond: 'House ' + bbHouse + ' is the ' + ord(house) + ' from the ' + ord(house) + '. Its lord: ' + stateOf(bbLord) + '.',
-        note: 'Not scored.' });
+        cond: 'House ' + bbHouse + ' (' + bbR.sign + ') is the ' + ord(house) + ' from the ' + ord(house) +
+          ', standing for ' + bbR.meaning.text + (bbR.meaning.classic ? '' : ' (an extension of the principle, not a classical assignment)') +
+          '. Its lord: ' + stateOf(bbR.lord) + ', placed in house ' + bbR.lordHouse + '. ' +
+          (bbR.occ.length ? 'Occupied by ' + list(bbR.occ) + '. ' : 'Empty. ') +
+          'Bhava Bala rank ' + bbR.rank + ' of 12. Reads ' + bbR.verdict + ' for house ' + house + ' (score ' + signedVote(bbR.score) + ').',
+        note: 'The verdict adds four votes (lord’s dignity, lord’s house, occupants, Bhava Bala rank, each −1 to +1; ±2 or more decides). It is an app convention, not scored in Bhava Bala.' });
     }
     hg.push({ dim: 'The house counted from the Moon',
       cond: E2.SIGNS[signIdx] + ' is the ' + ord(((signIdx - result.planets.Moon.signIndex + 12) % 12) + 1) + ' sign from the Moon.',
@@ -4203,6 +4303,18 @@
         { n: 'Day-Night (Raman)', v: bb.dayNight, max: 15 }
       ]
     };
+    // Bhavat Bhavam: the house counted from itself, read as support for this one.
+    var hBB = [];
+    if (bbHouse === house) {
+      hBB.push('The ' + ord(house) + ' house is its own bhavat bhavam — no separate house to consult.');
+    } else {
+      hBB.push('House ' + bbHouse + ' (' + bbR.sign + ') is the ' + ord(house) + ' from the ' + ord(house) +
+        ', standing for ' + bbR.meaning.text + (bbR.meaning.classic ? '' : ' (an extension of the principle, not a classical assignment)') + '.');
+      hBB.push('Its lord: ' + stateOf(bbR.lord) + ', placed in house ' + bbR.lordHouse + '.');
+      hBB.push(bbR.occ.length ? 'Occupied by ' + list(bbR.occ) + '.' : 'Empty.');
+      hBB.push('Bhava Bala rank ' + bbR.rank + ' of 12.');
+      hBB.push('Reads ' + bbR.verdict + ' for house ' + house + ' (score ' + signedVote(bbR.score) + '). An app convention, not a measured strength.');
+    }
     narr.push({ kind: 'narrative', subject: 'house', heading: hTitle + ': through its lord',
       layer: { nature: HL.nature, tone: HL.tone, word: 'Lord ' + hLord + ' · ' + HL.nature, toneWord: HL.tone + ' tone' },
       reading: '', total: bb.total, tree: hTree,
@@ -4210,6 +4322,7 @@
         { title: 'Its lord', lines: hLordLines },
         { title: 'Its tenants', lines: hTen },
         { title: 'Also on the house', lines: hAlso },
+        { title: 'Bhavat Bhavam — the house from itself', lines: hBB },
         { title: 'Bhava Bala', lines: [Math.round(bb.total) + ' Virupas, rank ' + hRank + ' of 12 (' + n2(hRatio) + '× this app’s benchmark).'], tree: true }
       ] });
 
@@ -4219,7 +4332,7 @@
   }
 
   return {
-    grahaChain: grahaChain, bhavaChain: bhavaChain,
+    grahaChain: grahaChain, bhavaChain: bhavaChain, bhavatBhavamHouse: bhavatBhavamHouse,
     HOUSE_TEXT: HOUSE_TEXT, KARAKA: KARAKA, KARAKA_OF_HOUSE: KARAKA_OF_HOUSE, SB_MIN: SB_MIN, HOUSE_DIG_MID: FW_HOUSE_DIG_MID,
     KALA_PURUSHA_HOUSE: KALA_PURUSHA_HOUSE, KALA_PURUSHA_PLANET: KALA_PURUSHA_PLANET,
     SIGN_TRAITS: SIGN_TRAITS, cotenantYogas: cotenantYogas, planetYogas: planetYogas,

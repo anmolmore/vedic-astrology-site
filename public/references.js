@@ -117,6 +117,9 @@
       R('A natural benefic’s aspect protects, a natural malefic’s restricts', 'interpret.js', 'popular', 'Common teaching', 'na'),
       R('Houses read through their lord’s placement', 'interpret.js', 'bphs', 'BPHS Ch. 27 — Effects of the Bhava Lords', 'checked'),
       R('Kartari: a house hemmed in by benefics or malefics', 'interpret.js', 'popular', 'Common teaching', 'na'),
+      R('Bhavat Bhavam: the Nth house counted from house N (2N−1), read for relatives and as support for the house',
+        'interpret.js', 'classical', 'Classical bhavat bhavam principle (e.g. 5th from 5th for grandchildren, 9th from 9th for the grandfather)', 'verify',
+        'The relative-derivations are widely taught; the verdict (lord’s dignity, lord’s house, occupants, Bhava Bala rank) and the non-relative meanings are this app’s own extension. Not scored.'),
       R('Natural significators (karakas) of each house', 'interpret.js', 'bphs', 'BPHS — karakas of the houses', 'verify'),
       R('Dispositor chains followed to self-rule or a loop', 'interpret.js', 'app', 'App extension of BPHS Ch. 27', 'na')
     ] },
