@@ -1087,6 +1087,23 @@
   .tr-cell { fill: var(--bg2); stroke: var(--line); stroke-width: 1; }
   .tr-sign { font-size: 14px; fill: var(--muted); }
   .tr-transit { font-size: 16px; fill: var(--text); }
+  /* Research tab: logic and references */
+  .refs-block { margin: 18px 0 10px; }
+  .refs-summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+  .refs-chip { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg2); }
+  .refs-cat { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 8px; background: var(--bg2); }
+  .refs-cat > summary { cursor: pointer; padding: 7px 10px; font-weight: 600; font-size: 13.5px; }
+  .refs-cat > summary .refs-count { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
+  .refs-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .refs-table th, .refs-table td { text-align: left; vertical-align: top; padding: 5px 8px; border-top: 1px solid var(--line); }
+  .refs-table th { color: var(--muted); font-weight: 600; font-size: 11.5px; }
+  .refs-note { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .refs-where { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+  .refs-type { white-space: nowrap; }
+  .refs-status { white-space: nowrap; font-size: 11.5px; padding: 1px 7px; border-radius: 999px; }
+  .refs-status-checked { background: #e3f1e8; color: #1d6b46; }
+  .refs-status-verify { background: #fbefd9; color: #8a5a10; }
+  .refs-status-na { background: var(--panel2); color: var(--muted); }
   /* Gandanta: red junction lines where water gives way to fire, and a red
      underline on any planet within 3°20′ of one. */
   .gandanta-line { stroke: #d23b3b; stroke-width: 3; stroke-linecap: round; pointer-events: none; }
@@ -1827,7 +1844,7 @@
           <p class="sim-note" id="simStatus"></p>
           <p class="sim-note dim" id="simHelp">
             Signs are fixed, exactly as in the South Indian chart. The Lagna decides which sign
-            becomes the 1st house. Rahu and Ketu always sit opposite each other, so placing one
+            becomes H1. Rahu and Ketu always sit opposite each other, so placing one
             places the other.
           </p>
           <div class="sim-warn hidden" id="simWarn"></div>
@@ -2139,9 +2156,9 @@
           <tbody></tbody>
         </table>
       </div>
-      <p class="sub-note">Bhavadhipati Bala is the house lord's full Shadbala — the dominant term, by classical convention. Cusps are equal houses from the Midheaven. Bhava Dig Bala goes by the type of sign on the cusp: human signs are weakest at the 7th cusp, quadruped signs at the 4th, insect signs (Cancer, Scorpio) at the 1st and watery signs at the 10th — the arc from that weakest cusp ÷ 3. Bhava Drishti Bala is the net aspect strength landing on the cusp (benefics add, malefics subtract), using the same Parashara sphuta-drishti method as planetary Drik Bala. Planets in: +60 for each of Jupiter or Mercury in the house, −60 for each of the Sun, Mars or Saturn (B.V. Raman). Day-Night: +15 for a Sirshodaya sign in a day birth or a Prishtodaya sign in a night birth (B.V. Raman).</p>
+      <p class="sub-note">Bhavadhipati Bala is the house lord's full Shadbala — the dominant term, by classical convention. Cusps are equal houses from the Midheaven. Bhava Dig Bala goes by the type of sign on the cusp: human signs are weakest at H7 cusp, quadruped signs at H4, insect signs (Cancer, Scorpio) at H1 and watery signs at H10 — the arc from that weakest cusp ÷ 3. Bhava Drishti Bala is the net aspect strength landing on the cusp (benefics add, malefics subtract), using the same Parashara sphuta-drishti method as planetary Drik Bala. Planets in: +60 for each of Jupiter or Mercury in the house, −60 for each of the Sun, Mars or Saturn (B.V. Raman). Day-Night: +15 for a Sirshodaya sign in a day birth or a Prishtodaya sign in a night birth (B.V. Raman).</p>
 
-      <p class="sub-note" style="margin-top:24px;">Viparita Raja Yoga — a dusthana (6th/8th/12th) lord posited in another dusthana, which classically neutralises its own affliction into an unlikely source of strength (Influence Engine research)</p>
+      <p class="sub-note" style="margin-top:24px;">Viparita Raja Yoga — a dusthana (H6/H8/H12) lord posited in another dusthana, which classically neutralises its own affliction into an unlikely source of strength (Influence Engine research)</p>
       <div id="vryPanel" class="vry-panel"></div>
     </section>
           </div>
@@ -2210,12 +2227,6 @@
         <select id="bfSelect"></select>
       </div>
       <p class="sub-note" id="bfPeriod"></p>
-      <h3>Running period — Layer 4</h3>
-      <p class="sub-note">The Mahadasha and Antardasha in view and the Antardasha that follows: each lord's layers, the houses it activates (those it occupies and rules; Rahu and Ketu through their dispositor), where the Antardasha lord stands from the Mahadasha lord, and what it brings.</p>
-      <div id="iePeriodPanel" class="ie-period"></div>
-      <h3>Transit triggers — Layer 5</h3>
-      <p class="sub-note">Saturn and Jupiter now, counted from the lagna and from the Moon, and the windows across this Antardasha and the next when both occupy or aspect a house these lords activate (a double transit).</p>
-      <div id="ieTransitPanel" class="ie-transit"></div>
       <h3>Planet and house</h3>
       <div id="bfContent" class="bf-content"></div>
 
@@ -2229,6 +2240,13 @@
       <h3>Dispositor chains</h3>
       <p class="sub-note">Purely descriptive — walks each planet to its dispositor, then to that planet's own dispositor, and so on to self-rule or a loop. Never feeds back into the verdicts above.</p>
       <div id="ieDispositorPanel" class="ie-chains"></div>
+
+      <h3>Running period — Layer 4</h3>
+      <p class="sub-note">The Mahadasha and Antardasha in view and the Antardasha that follows: each lord's layers, the houses it activates (those it occupies and rules; Rahu and Ketu through their dispositor), where the Antardasha lord stands from the Mahadasha lord, and what it brings.</p>
+      <div id="iePeriodPanel" class="ie-period"></div>
+      <h3>Transit triggers — Layer 5</h3>
+      <p class="sub-note">Saturn and Jupiter now, counted from the lagna and from the Moon, and the windows across this Antardasha and the next when both occupy or aspect a house these lords activate (a double transit).</p>
+      <div id="ieTransitPanel" class="ie-transit"></div>
 
     </section>
         </div>
@@ -2258,7 +2276,7 @@
         <h3>What the Influence Engine tab shows</h3>
         <p class="if-section-sub"><span class="if-status if-status-existing">Implemented</span> the tab's main content</p>
         <p class="if-p">The tab has one dropdown with an entry for every planet, labelled by the house it sits in
-        ("House 10 ↔ Sun"), and an entry for every house nothing occupies. Each entry shows a dot for functional
+        ("H10 ↔ Sun"), and an entry for every house nothing occupies. Each entry shows a dot for functional
         nature (🟢 benefic, ⚪ neutral, 🟡 mixed, 🔴 malefic): the house's through its lord, then the planet's with
         its tone.</p>
         <p class="if-p">Choosing an entry shows, in this order:</p>
@@ -2314,13 +2332,17 @@
           <li>Lagna lord: <b>benefic</b>.</li>
           <li>Trikona lord that also rules a house of 3, 6, 8, 11 or 12: <b>benefic</b> if its moolatrikona sign falls in a trikona, otherwise <b>mixed</b>.</li>
           <li>Trikona lord otherwise: <b>benefic</b>.</li>
-          <li>Sun or Moon ruling the 8th: <b>neutral</b> (exempt from the 8th-lord blemish).</li>
+          <li>Sun or Moon ruling H8: <b>neutral</b> (exempt from the 8th-lord blemish).</li>
           <li>Lord of 3, 6, 8 or 11: <b>malefic</b>.</li>
-          <li>Kendra lord only: a natural benefic is <b>malefic</b> (kendradhipati dosha), a natural malefic <b>neutral</b>.</li>
-          <li>Lord of the 2nd or 12th only: <b>neutral</b>.</li>
+          <li>Kendra lord only: a natural benefic is a <b>weakened benefic</b> (kendradhipati dosha: it loses its benefic quality, so it is coloured and treated as malefic), a natural malefic <b>neutral</b>.</li>
+          <li>Lord of H2 or H12 only: <b>neutral</b>.</li>
         </ol>
-        <p class="if-p">Flags: <b>maraka</b> for the 2nd and 7th lords; <b>badhaka</b> for the 11th lord of a movable
-        ascendant, the 9th of a fixed one and the 7th of a dual one. Rahu and Ketu own no sign here: they take
+        <p class="if-p">The same result is laid out as five layers on the planet's card: <b>Natural</b> (benefic or
+        malefic by nature; the Moon by phase, Mercury by a malefic in its sign, shown only), <b>Lordship</b> (the
+        rule above), <b>Modifiers</b>, <b>Placement</b> (changes how it shows, never the functional nature) and
+        <b>Verdict</b>. A planet that is malefic only through H3 and/or H11 carries a <b>mild</b> tag.</p>
+        <p class="if-p">Flags: <b>maraka</b> for the H2 and H7 lords; <b>badhaka</b> for the H11 lord of a movable
+        ascendant, the H9 lord of a fixed one and the H7 lord of a dual one. Rahu and Ketu own no sign here: they take
         their dispositor's nature, and a mixed dispositor tips to malefic when the node sits in a dusthana — a
         modern convention, not a BPHS verse.</p>
       </div>
@@ -2340,11 +2362,19 @@
         <p class="if-p">Its condition is listed beside the numbers: dignity first, then placement (Kendra, Trikona,
         Dusthana, Upachaya, Maraka house), then D9 dignity, Vargottama, retrogression, Baladi avastha, combustion,
         Neecha Bhanga and Viparita Raja Yoga, and the classical exceptions that turn a malefic's difficult house to
-        good account (a natural malefic in an Upachaya house — the 3rd, 6th, 10th or 11th; Saturn in the 8th; Ketu
-        in the 12th; the Rahu/Ketu favourable-result rules). Conditions that fruit only in the planet's own dasha
+        good account (a natural malefic in an Upachaya house — H3, H6, H10 or H11; Saturn in H8; Ketu
+        in H12; the Rahu/Ketu favourable-result rules). Conditions that fruit only in the planet's own dasha
         say so.</p>
+        <p class="if-p">The condition list now carries all four avasthas — Baladi, Jagradadi, Deeptadi and Shayanadi —
+        as a planet's readiness to act (a Mrita or Bala planet gives little however strong its Shadbala). They are
+        listed, not scored.</p>
         <p class="if-p">In the association layer each aspect is also named by the caster's natural nature — a
-        natural benefic's aspect protects and a natural malefic's restricts, whatever its functional role.</p>
+        natural benefic's aspect protects and a natural malefic's restricts, whatever its functional role.
+        Two more lines follow. The <b>nakshatra lord</b> is read by its own functional nature for this lagna: a
+        benefic planet in a malefic lord's star carries that tension even when dignified. <b>Argala</b> lists the
+        planets in the 2nd, 4th and 11th (and the secondary 5th) that lock in support, and those in the 12th,
+        10th, 3rd (and 9th) that obstruct them; an argala is blocked when its obstructors are as many or more.
+        Both are listed, not scored.</p>
       </div>
 
       <div class="if-section">
@@ -2437,14 +2467,14 @@
             <thead><tr><th>Component</th><th>How it is computed</th><th>What it leaves out</th></tr></thead>
             <tbody>
               <tr><td>Bhavadhipati Bala</td><td>The full Shadbala total of the house lord</td><td>The lord's placement counted from its own house; its functional nature</td></tr>
-              <tr><td>Bhava Digbala</td><td>By the type of sign on the cusp. Human signs (Gemini, Virgo, Libra, Aquarius, first half of Sagittarius) are weakest at the 7th cusp; quadruped signs (Aries, Taurus, Leo, second half of Sagittarius, first half of Capricorn) at the 4th; insect signs (Cancer, Scorpio) at the 1st; watery signs (Pisces, second half of Capricorn) at the 10th. The arc from that weakest cusp ÷ 3.</td><td>Movable, fixed or dual quality; the element</td></tr>
+              <tr><td>Bhava Digbala</td><td>By the type of sign on the cusp. Human signs (Gemini, Virgo, Libra, Aquarius, first half of Sagittarius) are weakest at H7 cusp; quadruped signs (Aries, Taurus, Leo, second half of Sagittarius, first half of Capricorn) at H4; insect signs (Cancer, Scorpio) at H1; watery signs (Pisces, second half of Capricorn) at H10. The arc from that weakest cusp ÷ 3.</td><td>Movable, fixed or dual quality; the element</td></tr>
               <tr><td>Bhava Drishti Bala</td><td>Parashara's sphuta drishti onto the cusp. Benefics add and malefics subtract; Jupiter and Mercury count in full, the rest ÷ 4.</td><td>The aspecting planet's dignity and lordship; Rahu and Ketu</td></tr>
               <tr><td>Occupation (B.V. Raman)</td><td>+60 for each of Jupiter or Mercury in the house's sign; −60 for each of the Sun, Mars or Saturn</td><td>The Moon, Venus, Rahu and Ketu; every occupant's dignity</td></tr>
               <tr><td>Day-Night (B.V. Raman)</td><td>+15 for a Sirshodaya sign in a day birth or a Prishtodaya sign in a night birth</td><td>Pisces (Ubhayodaya) gains only at twilight, which is not modelled</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="if-p">Cusps are equal houses from the Midheaven: the 10th cusp is the Midheaven and the others are
+        <p class="if-p">Cusps are equal houses from the Midheaven: the H10 cusp is the Midheaven and the others are
         30° apart. If the Midheaven does not fall in the 10th sign from the lagna, cusps are taken as equal houses
         from the ascendant degree instead. Occupation goes by sign, not by cusp.</p>
         <p class="if-p">Against Parashara's Light for the Siva chart, Bhava Digbala, Occupation and Day-Night match
@@ -2470,7 +2500,7 @@
           Light, not derived from a known rule. Over fifteen reference dates Mars, Jupiter, Venus and Saturn agree
           to about 1 Virupa; Mercury is typically within 3–4 and at worst about 7. See the Shadbala section
           below.</li>
-          <li><span class="if-status if-status-open">Open</span> <b>Bhava Drishti on the 12th house</b> of the Siva
+          <li><span class="if-status if-status-open">Open</span> <b>Bhava Drishti on H12</b> of the Siva
           chart reads 15.7 against Parashara's Light's 22. The difference would close if Mars had no special aspect
           between 60° and 90°; one data point is not enough to change the aspect table.</li>
           <li><span class="if-status if-status-open">Open</span> <b>Ashtakavarga points</b> and a house's condition in
@@ -2587,12 +2617,12 @@
           2 Yuga, 1 Gola. Exactly one always applies; BPHS treats it as the fallback when no other Nabhasha
           Yoga forms, and the Yogas panel says so when another one is present.</li>
           <li><b>Akriti</b> (20 shapes by the houses occupied, counted from the Lagna — same definitions as
-          Varahamihira's Brihat Jataka): Gada (two adjacent kendras), Shakata (1st and 7th), Vihaga (4th and
+          Varahamihira's Brihat Jataka): Gada (two adjacent kendras), Shakata (H1 and H7), Vihaga (H4 and
           10th), Shringataka (1, 5, 9), Hala (another trine set), Vajra and Yava (benefics and malefics split
-          between the 1st/7th and 4th/10th), Kamala (all four kendras), Vapi (all panapharas or all apoklimas),
-          Yupa / Shara / Shakti / Danda (four houses from the 1st / 4th / 7th / 10th), Nauka / Kuta / Chhatra /
-          Chapa (seven houses from the 1st / 4th / 7th / 10th), Ardha Chandra (seven houses from a non-kendra),
-          Chakra (six alternate houses from the 1st) and Samudra (from the 2nd). "All planets in houses X" is
+          between H1/H7 and H4/H10), Kamala (all four kendras), Vapi (all panapharas or all apoklimas),
+          Yupa / Shara / Shakti / Danda (four houses from H1 / H4 / H7 / H10), Nauka / Kuta / Chhatra /
+          Chapa (seven houses from H1 / H4 / H7 / H10), Ardha Chandra (seven houses from a non-kendra),
+          Chakra (six alternate houses from H1) and Samudra (from H2). "All planets in houses X" is
           read as all seven confined to those houses <i>and</i> every one of them occupied — the usual
           reading, which also keeps the shapes from overlapping. Vajra and Yava are the specific benefic/malefic
           forms of Kamala, so they replace it when they apply — though as Varahamihira himself noted, they
@@ -2628,7 +2658,7 @@
         <h4>A third category: Hybrid (Pancha Mahapurusha Yoga)</h4>
         <p class="if-p"><span class="if-status if-status-existing">Implemented</span> — five yogas, one per
         graha (excluding the luminaries and nodes): Ruchaka (Mars), Bhadra (Mercury), Hamsa (Jupiter), Malavya
-        (Venus), and Sasa (Saturn), each exalted or in its own sign, standing in a Kendra (1st/4th/7th/10th)
+        (Venus), and Sasa (Saturn), each exalted or in its own sign, standing in a Kendra (H1/H4/H7/H10)
         from the Lagna. These don't sort cleanly into either of the two buckets above: they reduce to one
         specifically named planet (so not a whole-chart Nabhasha-style pattern — not independent), but the
         planet's own strong placement is a standing condition from birth, not something waiting on a
@@ -2836,6 +2866,17 @@
           <button type="submit" class="fc-edit research-ask-btn">Ask</button>
         </form>
         <div class="research-latest hidden" id="researchLatest"></div>
+      </div>
+
+      <div class="refs-block">
+        <h3>Logic and references</h3>
+        <p class="sub-note">Every rule the app applies, by category, with the source it rests on. The primary text is
+        <em>Brihat Parasara Hora Sastra</em>, tr. Girish Chand Sharma (Sagar Publications, 2006, two volumes). Chapter
+        numbers differ between translations, so a BPHS chapter is given only where it has been checked against this
+        edition's table of contents; the rest are marked <b>To verify</b>. Rules from other classics, modern authors,
+        reference software, popular practice or this app's own conventions are named as such.</p>
+        <div class="refs-summary" id="refsSummary"></div>
+        <div id="refsList"></div>
       </div>
 
       <div class="research-history" id="researchHistory"></div>

@@ -103,7 +103,8 @@
   }
   function netLayerWord(name, result, sb, H) {
     var l = netLayerOne(name, result, sb, H);
-    var parts = ['functional ' + l.nature + (l.fn.flags.length ? ' (' + l.fn.flags.join(', ') + ')' : '')];
+    var parts = ['functional ' + (l.fn.flags.indexOf('weakened') >= 0 ? 'weakened benefic (malefic)' : l.nature) +
+      (l.fn.flags.filter(function (f) { return f !== 'weakened'; }).length ? ' (' + l.fn.flags.filter(function (f) { return f !== 'weakened'; }).join(', ') + ')' : '')];
     if (l.ratio != null) parts.push(l.ratio.toFixed(2) + '× Shadbala');
     if (l.ik) {
       var t = l.tone === 'good' ? 'Ishta ' + l.ik.ishta.toFixed(0) : l.tone === 'difficult' ? 'Kashta ' + l.ik.kashta.toFixed(0)
@@ -139,7 +140,7 @@
       return e.planet + netNatureWord(e.planet, sb, result, H) + ' also rules ' + SIGNS[e.from] + ', placed in ' + SIGNS[e.to] + '.';
     }
     if (e.type === 'karaka') {
-      return e.planet + netNatureWord(e.planet, sb, result, H) + ' is the karaka of house ' + e.house + ' (' + SIGNS[e.to] + '), standing in ' + SIGNS[e.from] + '.';
+      return e.planet + netNatureWord(e.planet, sb, result, H) + ' is the karaka of H' + e.house + ' (' + SIGNS[e.to] + '), standing in ' + SIGNS[e.from] + '.';
     }
     return '';
   }
@@ -412,6 +413,11 @@
     PLANET_ORDER.forEach(function (name) {
       map[vargaSign(result.planets[name], varga)].push(name);
     });
+    // The natal (D1) chart lists a sign's planets by degree, smallest first;
+    // a placed chart without degrees keeps the usual order.
+    if (!varga) for (var k = 0; k < 12; k++) map[k].sort(function (a, b) {
+      return (result.planets[a].degree || 0) - (result.planets[b].degree || 0);
+    });
     return map;
   }
 
@@ -447,13 +453,13 @@
       var hn = NORTH_HOUSENUM_POS[h2];
       var hnText = svgText(hn[0], hn[1], 'H' + h2, 'house-num', 8);
       var hnTitle = svgEl('title', {});
-      hnTitle.textContent = 'House ' + h2 + ' — ' + E.SIGNS[signIdx];
+      hnTitle.textContent = 'H' + h2 + ' — ' + E.SIGNS[signIdx];
       hnText.appendChild(hnTitle);
       g.appendChild(hnText);
       // rashi glyph
       var signText = svgText(pos[0], pos[1] - (planets.length ? 6 : 0), SIGN_SYMBOL[signIdx], 'sign-label', 12);
       var signTitle = svgEl('title', {});
-      signTitle.textContent = E.SIGNS[signIdx] + ' (rashi ' + (signIdx + 1) + ') in house ' + h2;
+      signTitle.textContent = E.SIGNS[signIdx] + ' (rashi ' + (signIdx + 1) + ') in H' + h2;
       signText.appendChild(signTitle);
       g.appendChild(signText);
       var fit = NORTH_LABEL_FIT[h2];
@@ -749,7 +755,7 @@
     d.className = 'ct-layers';
     // On hover a planet's pill names just its nature ("Malefic").
     var n = narrative.layer.nature;
-    d.appendChild(bfLayerPills(narrative.layer, narrative.subject === 'planet' ? n.charAt(0).toUpperCase() + n.slice(1) : null));
+    d.appendChild(bfLayerPills(narrative.layer, narrative.subject === 'planet' ? (narrative.layer.label || n.charAt(0).toUpperCase() + n.slice(1)) : null));
     // Then, compactly: its natural nature and why the pill reads as it does
     // (coloured by the functional nature), and any flags on one line.
     if (narrative.subject === 'planet' && narrative.layer.why) {
@@ -825,7 +831,7 @@
       var line = document.createElement('div');
       line.className = 'ct-fact-item';
       line.appendChild(document.createTextNode(PLANET_SYMBOL[a.planet] + ' ' + a.planet + ' '));
-      line.appendChild(spanText('(' + src.sign + ', ' + src.house + ') ' + a.aspect + suffix(a.aspect), 'ct-fact-dim'));
+      line.appendChild(spanText('(' + src.sign + ', H' + src.house + ') ' + a.aspect + suffix(a.aspect), 'ct-fact-dim'));
       line.appendChild(spanText(' · ' + SHORT[a.planet] + '→' + SHORT[pname] + ': ', 'ct-fact-dim'));
       var rel = a.planet === pname ? null : result.relationships[a.planet] && result.relationships[a.planet][pname];
       var val = a.planet === pname ? 'Own sign' : rel ? rel.panchadha : '—';
@@ -889,7 +895,7 @@
 
       section.appendChild(ctTraitLine(pname, IP.KARAKA[pname]));
       section.appendChild(ctTraitLine(signName, IP.SIGN_TRAITS[signName]));
-      section.appendChild(ctTraitLine('House ' + houseNum, IP.HOUSE_TEXT[houseNum]));
+      section.appendChild(ctTraitLine('H' + houseNum, IP.HOUSE_TEXT[houseNum]));
 
       var coTenants = planets.filter(function (o) { return o !== pname; });
 
@@ -946,7 +952,7 @@
     hSection.appendChild(hSub);
 
     hSection.appendChild(ctTraitLine(signName, IP.SIGN_TRAITS[signName]));
-    hSection.appendChild(ctTraitLine('House ' + houseNum, IP.HOUSE_TEXT[houseNum]));
+    hSection.appendChild(ctTraitLine('H' + houseNum, IP.HOUSE_TEXT[houseNum]));
 
 
     body.appendChild(hSection);
@@ -1035,6 +1041,9 @@
     out.sort(function (a, b) { return a.aspect - b.aspect; });
     return out;
   }
+
+  // A chart house as it is written everywhere in the app (see interpret.js).
+  function hn(h) { return 'H' + h; }
 
   function ordinalWord(n) {
     var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
@@ -1475,7 +1484,7 @@
       d: 'M ' + (hx - 0.4) + ' ' + hy + ' l 2.6 -1.9 l -0.2 3.2 z', fill: 'currentColor', stroke: 'none'
     }));
     var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-    title.textContent = loop.planet + netNatureWord(loop.planet, sb, result, H) + ' is the karaka of house ' + loop.house +
+    title.textContent = loop.planet + netNatureWord(loop.planet, sb, result, H) + ' is the karaka of H' + loop.house +
       ' (' + SIGNS[loop.sign] + ') and stands in it.';
     g.appendChild(title);
     layer.appendChild(g);
@@ -2097,10 +2106,10 @@
       }
       var where = document.createElement('span');
       where.className = 'gr-where';
-      where.textContent = '(' + p.sign + ', ' + p.house + ')';
+      where.textContent = '(' + p.sign + ', H' + p.house + ')';
       nameCell.appendChild(where);
       nameCell.title = name + ' at ' + p.degreeFormatted + ' ' + p.sign +
-        ', house ' + p.house +
+        ', H' + p.house +
         (exDeb.length ? ' — ' + exDeb.map(function (x) { return x.full; }).join(', ') : '') +
         (ieFlagTitles.length ? ' — ' + ieFlagTitles.join('; ') : '') +
         ' — ' + p.nakshatra + ' pada ' + p.pada;
@@ -2411,12 +2420,12 @@
     // House: Kendra or Trikona helps, a Dusthana hurts, except a natural
     // malefic in an Upachaya house, Saturn in the 8th and Ketu in the 12th.
     var h = p.house, hk = null, hWhy = '';
-    if (!window.Interpret.isNaturalBenefic(name, beneficMap) && [3, 6, 11].indexOf(h) >= 0) { hk = 'help'; hWhy = 'A natural malefic in the ' + ordinalWord(h) + ', an Upachaya house'; }
-    else if (name === 'Saturn' && h === 8) { hk = 'help'; hWhy = 'Saturn in the 8th supports longevity'; }
-    else if (name === 'Ketu' && h === 12) { hk = 'help'; hWhy = 'Ketu in the 12th supports liberation'; }
-    else if ([6, 8, 12].indexOf(h) >= 0) { hk = 'hurt'; hWhy = 'The ' + ordinalWord(h) + ' is a Dusthana'; }
-    else if ([1, 4, 7, 10].indexOf(h) >= 0) { hk = 'help'; hWhy = 'The ' + ordinalWord(h) + ' is a Kendra'; }
-    else if ([5, 9].indexOf(h) >= 0) { hk = 'help'; hWhy = 'The ' + ordinalWord(h) + ' is a Trikona'; }
+    if (!window.Interpret.isNaturalBenefic(name, beneficMap) && [3, 6, 11].indexOf(h) >= 0) { hk = 'help'; hWhy = 'A natural malefic in ' + hn(h) + ', an Upachaya house'; }
+    else if (name === 'Saturn' && h === 8) { hk = 'help'; hWhy = 'Saturn in H8 supports longevity'; }
+    else if (name === 'Ketu' && h === 12) { hk = 'help'; hWhy = 'Ketu in H12 supports liberation'; }
+    else if ([6, 8, 12].indexOf(h) >= 0) { hk = 'hurt'; hWhy = hn(h) + ' is a Dusthana'; }
+    else if ([1, 4, 7, 10].indexOf(h) >= 0) { hk = 'help'; hWhy = hn(h) + ' is a Kendra'; }
+    else if ([5, 9].indexOf(h) >= 0) { hk = 'help'; hWhy = hn(h) + ' is a Trikona'; }
     hhPaint(cells[0].querySelector('.gr-where'), hk, hWhy);
     // Flags on the name: Ex, MT, Lord and V help; Deb and C hurt.
     [].forEach.call(cells[0].querySelectorAll('.name-dg-flag'), function (f) {
@@ -2435,8 +2444,8 @@
         if (i) cells[1].appendChild(document.createTextNode(', '));
         var s = cells[1].appendChild(spanText(E.SIGNS[sIdx] + ' (' + oh + ')', 'own-sign'));
         if (oh === 1) hhPaint(s, 'help', 'Rules the lagna');
-        else if (oh === 5 || oh === 9) hhPaint(s, 'help', 'Rules the ' + ordinalWord(oh) + ', a Trikona');
-        else if ([6, 8, 12].indexOf(oh) >= 0) hhPaint(s, 'hurt', 'Rules the ' + ordinalWord(oh) + ', a Dusthana');
+        else if (oh === 5 || oh === 9) hhPaint(s, 'help', 'Rules ' + hn(oh) + ', a Trikona');
+        else if ([6, 8, 12].indexOf(oh) >= 0) hhPaint(s, 'hurt', 'Rules ' + hn(oh) + ', a Dusthana');
       });
     }
 
@@ -2517,7 +2526,7 @@
       // sign is printed once at the end rather than repeated for each planet.
       var hCell = td('', 'col-left' + (occupants.length ? '' : ' dim'));
       var hNum = document.createElement('span');
-      hNum.textContent = String(h) + ' (';
+      hNum.textContent = hn(h) + ' (';
       hCell.appendChild(hNum);
       var body = document.createElement('span');
       body.textContent = occupants.length
@@ -2530,7 +2539,7 @@
       hSign.textContent = '· ' + E.SIGNS[signIdx];
       hCell.appendChild(hSign);
       hCell.appendChild(document.createTextNode(')'));
-      hCell.title = 'House ' + h + ' — ' + E.SIGNS[signIdx] +
+      hCell.title = 'H' + h + ' — ' + E.SIGNS[signIdx] +
         (h === 1 ? ' (Lagna / Ascendant)' : '') +
         ', lord ' + E.SIGN_COLORDS[signIdx].join(' & ');
       tr.appendChild(hCell);
@@ -2557,7 +2566,7 @@
       } else {
         hcCell.textContent = '—';
       }
-      hcCell.title = 'House ' + h + ' classification' + (hcClasses.length ? ': ' + hcClasses.map(function (c) { return HC_LABEL[c] || c; }).join(', ') : ' — none of the classical categories apply.');
+      hcCell.title = 'H' + h + ' classification' + (hcClasses.length ? ': ' + hcClasses.map(function (c) { return HC_LABEL[c] || c; }).join(', ') : ' — none of the classical categories apply.');
       tr.appendChild(hcCell);
 
       // Karakas: this house's classical natural significators (naisargika
@@ -2572,7 +2581,7 @@
         if (result.planets[p].signIndex === signIdx) hhPaint(ks, 'help', 'The karaka sits in the house');
       });
       kCell.title = 'Karaka' + (karakas.length > 1 ? 's' : '') + ' (natural significator' +
-        (karakas.length > 1 ? 's' : '') + ') of house ' + h;
+        (karakas.length > 1 ? 's' : '') + ') of H' + h;
       tr.appendChild(kCell);
 
       // Pairwise relationships among co-tenants, aligned line-for-line
@@ -2593,7 +2602,7 @@
           head.textContent = PLANET_SYMBOL[a.planet] + ' ' + a.planet;
           var where = document.createElement('span');
           where.className = 'asp-where';
-          where.textContent = '(' + src.sign + ', ' + src.house + ')';
+          where.textContent = '(' + src.sign + ', H' + src.house + ')';
           var no = document.createElement('span');
           no.className = 'asp-no';
           no.textContent = a.aspect + suffix(a.aspect);
@@ -2621,7 +2630,7 @@
           aCell.appendChild(wrap);
         });
         aCell.title = asp.map(function (a) {
-          return a.planet + ' in house ' + a.fromHouse + ' casts its ' +
+          return a.planet + ' in H' + a.fromHouse + ' casts its ' +
             a.aspect + suffix(a.aspect) + ' aspect here';
         }).join('\n');
       } else {
@@ -2646,7 +2655,7 @@
           var wrap = document.createElement('span');
           wrap.className = 'asp-item';
           wrap.appendChild(spanText(PLANET_SYMBOL[d.planet] + ' ' + d.planet));
-          wrap.appendChild(spanText('(' + src.sign + ', ' + src.house + ')', 'asp-where'));
+          wrap.appendChild(spanText('(' + src.sign + ', H' + src.house + ')', 'asp-where'));
           [[d.host, d.planet]].forEach(function (pr) {
             var line = document.createElement('span');
             line.className = 'asp-rel';
@@ -2663,7 +2672,7 @@
           dCell.appendChild(wrap);
         });
         dCell.title = disposed.map(function (d) {
-          return d.host + ' disposes ' + d.planet + ' in ' + result.planets[d.planet].sign + ' (house ' + result.planets[d.planet].house + ')';
+          return d.host + ' disposes ' + d.planet + ' in ' + result.planets[d.planet].sign + ' (H' + result.planets[d.planet].house + ')';
         }).join('\n');
       } else {
         dCell.textContent = '—';
@@ -2953,7 +2962,7 @@
       var bench = lordMin + window.Interpret.HOUSE_DIG_MID;
       benches.push(bench); lordMins.push(lordMin);
       var benchWhy = b.total >= bench ? 'At or above the benchmark (' + bench + ')' : 'Below the benchmark (' + bench + ')';
-      tr.appendChild(td('House ' + house));
+      tr.appendChild(td('H' + house));
       var tCell = tr.appendChild(td(num(b.total), 'total-cell'));
       hhPaint(tCell.firstChild, hhVersus(b.total, bench), benchWhy);
       hhMinTag(tCell, bench);
@@ -3151,7 +3160,9 @@
     var L = ring + cell;
     for (var s = 0; s < 12; s++) {
       var r = TR_POS[s][0], c = TR_POS[s][1];
-      var here = transit.filter(function (p) { return p.sign === s; });
+      // smallest degree first, as on the natal chart
+      var here = transit.filter(function (p) { return p.sign === s; })
+        .sort(function (a, b) { return (a.exact || 0) - (b.exact || 0); });
       if ((r === 0 || r === 3) && (c === 0 || c === 3)) {
         var fx = function (v) { return c === 3 ? W - v : v; }, fy = function (v) { return r === 3 ? W - v : v; };
         var pts = [[0, 0], [L, 0], [L, ring], [ring, ring], [ring, L], [0, L]]
@@ -3508,7 +3519,7 @@
     wrap.appendChild(spanText('Interpretation', 'ie-interp-head'));
     var box = document.createElement('textarea');
     box.className = 'ie-interp-box';
-    box.placeholder = 'Notes on ' + (entry.kind === 'planet' ? entry.key : 'House ' + entry.house) + '…';
+    box.placeholder = 'Notes on ' + (entry.kind === 'planet' ? entry.key : 'H' + entry.house) + '…';
     box.value = noteFor(interpKey);
     wrap.appendChild(box);
     var saved = spanText(savedFor, 'ie-interp-saved');
@@ -3682,7 +3693,7 @@
     }
 
     var hTree = trees.house;
-    var bRow = hTree && sourceRow('bhavaBalaTable', function (t) { return t === 'House ' + entry.house; });
+    var bRow = hTree && sourceRow('bhavaBalaTable', function (t) { return t === 'H' + entry.house; });
     if (bRow) {
       // The Bhava Bala table lists houses strongest first, so its row
       // position is the house's rank.
@@ -3885,12 +3896,14 @@
   // (an option's text can't be coloured in part, so the dot carries it),
   // then the tone. A house reads through its lord.
   var BF_DOT = { benefic: '🟢', neutral: '⚪', mixed: '🟡', malefic: '🔴' };
+  // The nature word as the dropdowns show it: "Benefic", "Malefic" ...
+  function bfNatureWord(n) { return n.charAt(0).toUpperCase() + n.slice(1); }
   function bfOptionLabel(entry) {
     if (entry.label) return entry.label;
     var v = {};
     entry.fw.blocks.forEach(function (b) { if (b.kind === 'narrative') v[b.subject] = b.layer; });
-    var label = BF_DOT[v.house.nature] + ' House ' + entry.house + ' · ' + v.house.word;
-    if (entry.kind === 'planet') label += '  ↔  ' + BF_DOT[v.planet.nature] + ' ' + entry.key + ' · ' + v.planet.nature + ', ' + v.planet.toneWord;
+    var label = BF_DOT[v.house.nature] + ' H' + entry.house + ' · ' + v.house.word.replace(/\b(benefic|malefic|neutral|mixed)\b/g, bfNatureWord);
+    if (entry.kind === 'planet') label += '  ↔  ' + BF_DOT[v.planet.nature] + ' ' + entry.key + ' · ' + bfNatureWord(v.planet.nature) + ', ' + v.planet.toneWord;
     return label;
   }
   function bfShadbalaTree(tree) {
@@ -4263,10 +4276,10 @@
         return fwBuilt;
       } });
       var lord = E.SIGN_LORDS[(result.ascendant.signIndex + entry.house - 1) % 12], HL = L(lord);
-      entry.label = BF_DOT[HL.nature] + ' House ' + entry.house + ' · Lord ' + lord + ' · ' + HL.nature;
+      entry.label = BF_DOT[HL.nature] + ' H' + entry.house + ' · Lord ' + lord + ' · ' + bfNatureWord(HL.nature);
       if (entry.kind === 'planet') {
         var PL = L(entry.key);
-        entry.label += '  ↔  ' + BF_DOT[PL.nature] + ' ' + entry.key + ' · ' + PL.nature + ', ' + PL.tone + ' tone';
+        entry.label += '  ↔  ' + BF_DOT[PL.nature] + ' ' + entry.key + ' · ' + bfNatureWord(PL.nature) + ', ' + PL.tone + ' tone';
       }
       var opt = document.createElement('option');
       opt.value = String(i);
@@ -4717,8 +4730,8 @@
       roleEl.appendChild(spanText(' · ' + ROLE_NAME[l.role], 'pl-role-long'));
       c.appendChild(roleEl);
       c.appendChild(spanText(PLANET_SYMBOL[l.lord] + ' ' + l.lord, 'pl-name'));
-      c.appendChild(spanText(p.sign + ' · ' + ordinalWord(p.house) + ' house', 'pl-sub'));
-      c.appendChild(spanText(f.houses.length ? (f.co ? 'Co-lord of ' : 'Lord of ') + f.houses.map(ordinalWord).join(', ') : 'Rules no house', 'pl-sub'));
+      c.appendChild(spanText(p.sign + ' · ' + hn(p.house), 'pl-sub'));
+      c.appendChild(spanText(f.houses.length ? (f.co ? 'Co-lord of ' : 'Lord of ') + f.houses.map(hn).join(', ') : 'Rules no house', 'pl-sub'));
       c.appendChild(spanText('Dispositor: ' + E.SIGN_LORDS[p.signIndex], 'pl-sub'));
       var fn = document.createElement('div');
       fn.className = 'pl-sub';
@@ -4783,7 +4796,7 @@
     shared.forEach(function (r) {
       var d = document.createElement('div');
       d.className = 'pl-shared-row';
-      d.appendChild(pill(ordinalWord(r.house) + ' · ' + r.sign, r.tier >= 3 ? 'mid' : 'neutral'));
+      d.appendChild(pill(hn(r.house) + ' · ' + r.sign, r.tier >= 3 ? 'mid' : 'neutral'));
       d.appendChild(document.createTextNode(' ' + r.roles.join(' + ') + ': '));
       d.appendChild(spanText(r.reasons.map(function (x) { return x.text; }).join('; '), 'pl-muted'));
       sh.appendChild(d);
@@ -4791,7 +4804,7 @@
     box.appendChild(sh);
 
     if (pairs.length) {
-      var all = shared.filter(function (r) { return r.tier === lords.length; }).map(function (r) { return ordinalWord(r.house); });
+      var all = shared.filter(function (r) { return r.tier === lords.length; }).map(function (r) { return hn(r.house); });
       var ov = document.createElement('div');
       ov.className = 'pl-overall';
       ov.appendChild(spanText('Overall', 'pl-label'));
@@ -5112,7 +5125,7 @@
       var tr = document.createElement('tr');
       if (r.tier >= 3) tr.classList.add('row-t3');
       else if (r.tier === 2) tr.classList.add('row-t2');
-      tr.appendChild(td(String(r.house)));
+      tr.appendChild(td('H' + r.house));
       tr.appendChild(td(r.sign));
       tr.appendChild(td(r.occupants.length
         ? r.occupants.map(function (n) { return PLANET_SYMBOL[n] + ' ' + n; }).join(', ')
@@ -5724,9 +5737,9 @@
     { key: 'neechabhanga', label: 'Neecha Bhanga Yoga', re: /neecha[\s-]*bhanga/i,
       generic: 'Neecha Bhanga Yoga is the classical cancellation of a debilitation — it applies when the debilitated planet’s dispositor (or the sign’s exaltation lord) is itself angular from the Lagna or the Moon, among other conditions. Where it applies, the debility reads as redeemed strength rather than weakness.' },
     { key: 'rajayoga', label: 'Raja Yoga', re: /raja[\s-]*yoga/i,
-      generic: 'A Raja Yoga forms when a kendra lord (1st/4th/7th/10th) and a trikona lord (1st/5th/9th) are connected — by conjunction, mutual aspect, or exchange. It is classically one of the strongest combinations for status and authority.' },
+      generic: 'A Raja Yoga forms when a kendra lord (H1/H4/H7/H10) and a trikona lord (H1/H5/H9) are connected — by conjunction, mutual aspect, or exchange. It is classically one of the strongest combinations for status and authority.' },
     { key: 'dhanayoga', label: 'Dhana Yoga', re: /dhana[\s-]*yoga/i,
-      generic: 'A Dhana Yoga (wealth combination) forms when the lords of the wealth houses — 2nd, 11th, and often 5th/9th — are connected by conjunction, aspect or exchange. It is classically read for financial gain.' },
+      generic: 'A Dhana Yoga (wealth combination) forms when the lords of the wealth houses — H2, H11, and often H5/H9 — are connected by conjunction, aspect or exchange. It is classically read for financial gain.' },
     { key: 'parivartana', label: 'Parivartana Yoga (sign exchange)', re: /parivartana|\bexchange\b/i,
       generic: 'A Parivartana Yoga is a mutual exchange: two planets sit in each other’s sign-lordship, tying their two houses together into one continuous loop. Phaladeepika grades it Maha, Dainya or Khala Yoga depending on which houses are involved.' }
   ];
@@ -5751,7 +5764,7 @@
     { re: /\bgraha\b|\bplanets?\b/i,
       text: 'This app reads the nine classical grahas: the Sun, Moon, Mars, Mercury, Jupiter, Venus and Saturn, plus the lunar nodes Rahu and Ketu.' },
     { re: /\bbhava\b|\bhouses?\b/i,
-      text: 'A bhava (house) is one of twelve life-departments counted from the Lagna. This app uses whole-sign houses — house 1 is the Lagna’s whole sign, house 2 the next sign, and so on.' }
+      text: 'A bhava (house) is one of twelve life-departments counted from the Lagna. This app uses whole-sign houses — H1 is the Lagna’s whole sign, H2 the next sign, and so on.' }
   ];
 
   function researchWordMatches(qLower, word) {
@@ -5765,7 +5778,7 @@
   function researchExtractHouses(qLower) {
     var houses = [];
     for (var n = 1; n <= 12; n++) {
-      var re = new RegExp('\\b(' + RESEARCH_ORDINAL_WORDS[n] + '|' + n + suffix(n) + ')\\s*house\\b|\\bhouse\\s*' + n + '\\b', 'i');
+      var re = new RegExp('\\b(' + RESEARCH_ORDINAL_WORDS[n] + '|' + n + suffix(n) + ')\\s*house\\b|\\bhouse\\s*' + n + '\\b|\\bh' + n + '\\b', 'i');
       if (re.test(qLower) && houses.indexOf(n) < 0) houses.push(n);
     }
     return houses;
@@ -5928,7 +5941,7 @@
       try {
         var hchain = window.Interpret.bhavaChain(h, result, sb, H);
         var isTopic = namedHouses.indexOf(h) < 0;
-        var heading = 'House ' + h + (isTopic ? ' — ' + (window.Interpret.HOUSE_TEXT[h] || '') : '');
+        var heading = 'H' + h + (isTopic ? ' — ' + (window.Interpret.HOUSE_TEXT[h] || '') : '');
         blocks.push({ heading: heading, type: 'narrative', text: hchain.summary, source: 'chart' });
         grounded = true;
       } catch (e) { /* likewise for one house */ }
@@ -6998,7 +7011,7 @@
       if (ascSign !== undefined) {
         var h = document.createElement('span');
         h.className = 'cell-house';
-        h.textContent = 'House ' + (((sIdx - ascSign + 12) % 12) + 1);
+        h.textContent = 'H' + (((sIdx - ascSign + 12) % 12) + 1);
         cell.appendChild(h);
       }
       var items = document.createElement('span');
@@ -7731,6 +7744,56 @@
     if (prefGet(CHART_TAB_KEY) === '1') applyChartInTab(true);
   }
 
+  // ---- Research tab: logic and references (from references.js) ----
+  function renderReferences() {
+    var list = document.getElementById('refsList'), sum = document.getElementById('refsSummary');
+    var REF = window.References;
+    if (!list || !REF) return;
+    list.innerHTML = ''; if (sum) sum.innerHTML = '';
+    var byType = {}, byStatus = {}, total = 0;
+    REF.CATEGORIES.forEach(function (cat) {
+      cat.rules.forEach(function (r) { total++; byType[r.type] = (byType[r.type] || 0) + 1; byStatus[r.status] = (byStatus[r.status] || 0) + 1; });
+    });
+    if (sum) {
+      sum.appendChild(spanText(total + ' rules', 'refs-chip'));
+      Object.keys(REF.TYPES).forEach(function (k) { if (byType[k]) sum.appendChild(spanText(REF.TYPES[k] + ': ' + byType[k], 'refs-chip')); });
+      Object.keys(REF.STATUS).forEach(function (k) { if (byStatus[k]) sum.appendChild(spanText(REF.STATUS[k] + ': ' + byStatus[k], 'refs-chip refs-status-' + k)); });
+    }
+    REF.CATEGORIES.forEach(function (cat) {
+      var det = document.createElement('details');
+      det.className = 'refs-cat';
+      var s = document.createElement('summary');
+      s.textContent = cat.name;
+      var toVerify = cat.rules.filter(function (r) { return r.status === 'verify'; }).length;
+      s.appendChild(spanText(cat.rules.length + ' rules' + (toVerify ? ', ' + toVerify + ' to verify' : ''), 'refs-count'));
+      det.appendChild(s);
+      var wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      var table = document.createElement('table');
+      table.className = 'refs-table';
+      var head = document.createElement('tr');
+      ['Logic / rule', 'Source type', 'Reference', 'Status'].forEach(function (h) { var th = document.createElement('th'); th.textContent = h; head.appendChild(th); });
+      var thead = document.createElement('thead'); thead.appendChild(head); table.appendChild(thead);
+      var tbody = document.createElement('tbody');
+      cat.rules.forEach(function (r) {
+        var tr = document.createElement('tr');
+        var c1 = document.createElement('td');
+        c1.appendChild(document.createTextNode(r.rule));
+        c1.appendChild(spanText(r.where, 'refs-note refs-where'));
+        var c2 = document.createElement('td'); c2.className = 'refs-type'; c2.textContent = REF.TYPES[r.type] || r.type;
+        var c3 = document.createElement('td'); c3.textContent = r.ref;
+        if (r.note) c3.appendChild(spanText(r.note, 'refs-note'));
+        var c4 = document.createElement('td'); c4.appendChild(spanText(REF.STATUS[r.status] || r.status, 'refs-status refs-status-' + r.status));
+        [c1, c2, c3, c4].forEach(function (c) { tr.appendChild(c); });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      det.appendChild(wrap);
+      list.appendChild(det);
+    });
+  }
+
   function initNetworkToggle() {
     var box = document.getElementById('networkToggle');
     if (!box || box.__wired) return;
@@ -7827,6 +7890,7 @@
     initChartViewSwitch();
     initChartExpandToggle();
     initNetworkToggle();
+    renderReferences();
     initDashaActivationToggle();
     initFoldersToggle();
     initNakToggle();

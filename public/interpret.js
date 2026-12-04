@@ -16,15 +16,15 @@
   // ---- vocabularies -------------------------------------------------------
 
   var KARAKA = {
-    Sun: 'self, vitality, father, authority, bone and eyesight',
-    Moon: 'mind, emotional response, mother, nourishment, memory, the public',
-    Mars: 'drive, courage, siblings, conflict, land, sharp instruments',
-    Mercury: 'intellect, speech, commerce, analysis, learning, the nerves',
-    Jupiter: 'wisdom, counsel, children, wealth, teachers, expansion',
-    Venus: 'love, partnership, comfort, art, vehicles, refinement',
-    Saturn: 'time, discipline, labour, delay, endurance, structure',
-    Rahu: 'appetite, ambition, foreignness, obsession, unconventional gain',
-    Ketu: 'detachment, past mastery, loss, spirituality, sudden severance'
+    Sun: 'self, vitality, father, authority, bone and eyesight, administration and government, leadership, officials; gold, copper',
+    Moon: 'mind, emotional response, mother, nourishment, memory, the public, early schooling, domestic routine, liquids; silver, pearl',
+    Mars: 'drive, courage, siblings, conflict, land, sharp instruments, technical and manual tasks, engineering, security services; iron, steel, copper',
+    Mercury: 'intellect, speech, commerce, analysis, education (lower: reading, writing, arithmetic; higher: scholarship, professional study), the nerves, accounts and clerical daily tasks; brass, bronze, quicksilver',
+    Jupiter: 'wisdom, counsel, children, wealth, teachers, expansion, higher education, law and judiciary, advisory administration; gold',
+    Venus: 'love, partnership, comfort, art, vehicles, refinement, jewellery and fine finishing; silver, platinum',
+    Saturn: 'time, discipline, labour, delay, endurance, structure, daily tasks and routine, service, bureaucracy, orderly procedure; iron, lead',
+    Rahu: 'appetite, ambition, foreignness, obsession, unconventional gain, technology, large and foreign organisations; lead, mixed alloys',
+    Ketu: 'detachment, past mastery, loss, spirituality, sudden severance, research and technical detail; mixed or steel alloys'
   };
 
   var SUBJECT = {
@@ -69,17 +69,17 @@
   };
 
   var HOUSE_TEXT = {
-    1: 'body, vitality, temperament, appearance, overall direction',
-    2: 'wealth, family, speech, food, accumulated resources, values',
-    3: 'courage, siblings, effort, short journeys, skill of hand',
-    4: 'mother, home, land, vehicles, schooling, inner contentment',
-    5: 'children, intelligence, creativity, past merit, speculation',
-    6: 'debt, disease, enemies, service, daily work, litigation',
+    1: 'body, vitality, temperament, appearance, overall direction, head, fame, personal authority',
+    2: 'wealth, family, speech, food, accumulated resources, values, early learning (first schooling), precious metals and treasure',
+    3: 'courage, siblings, effort, short journeys, skill of hand, daily small tasks, writing, correspondence',
+    4: 'mother, home, land, vehicles, lower education (school, basic degrees), inner contentment, mines and minerals under the ground',
+    5: 'children, intelligence, creativity, past merit, speculation, higher education (the learning mind), mentoring and advisory roles',
+    6: 'debt, disease, enemies, service, daily work and routine tasks, administrative and clerical duty, litigation',
     7: 'partnership, marriage, the other person, contracts, trade',
-    8: 'longevity, inheritance, upheaval, hidden things, research',
-    9: 'fortune, dharma, father, teachers, higher learning, long journeys',
-    10: 'career, status, action in the world, authority, visible achievement',
-    11: 'gains, income, networks, elder siblings, fulfilment of desire',
+    8: 'longevity, inheritance, upheaval, hidden things, research, buried wealth and mines, advanced and occult study',
+    9: 'fortune, dharma, father, teachers, higher education (university, postgraduate, research), long journeys',
+    10: 'career, status, action in the world, authority, visible achievement, administration and government, management, the work you are known for',
+    11: 'gains, income, networks, elder siblings, fulfilment of desire, completion of education',
     12: 'loss, expenditure, foreign lands, seclusion, sleep, liberation'
   };
 
@@ -154,7 +154,7 @@
 
   // Directional strength: the house where each planet collects full Dig bala.
   var DIG_HOUSE = { Sun: 10, Mars: 10, Jupiter: 1, Mercury: 1, Moon: 4, Venus: 4, Saturn: 7 };
-  var DIG_NAME = { 1: 'the 1st', 4: 'the 4th', 7: 'the 7th', 10: 'the 10th' };
+  var DIG_NAME = { 1: 'H1', 4: 'H4', 7: 'H7', 10: 'H10' };
 
   var KENDRA = [1, 4, 7, 10], TRIKONA = [1, 5, 9], DUSTHANA = [6, 8, 12],
       UPACHAYA = [3, 6, 10, 11], MARAKA = [2, 7];
@@ -412,6 +412,9 @@
     var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
     return n + (s[(v - 20) % 10] || s[v] || s[0]);
   }
+  // A chart house as it is written everywhere in the app: H1 to H12. Counts
+  // from another house or planet, and aspects, stay ordinals (ord).
+  function hn(h) { return 'H' + h; }
   function n2(v) { return (Math.round(v * 100) / 100).toFixed(2); }
   function n1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
   function arc(a, b) { var d = Math.abs(((a - b) % 360 + 360) % 360); return d > 180 ? 360 - d : d; }
@@ -535,10 +538,10 @@
                ownedHouses.some(function (h) { return TRIKONA.indexOf(h) >= 0; }) && KENDRA.indexOf(p.house) >= 0;
       if (kt) {
         var ktHouses = owned.filter(function (o) { return KENDRA.indexOf(o.house) >= 0 || TRIKONA.indexOf(o.house) >= 0; })
-          .map(function (o) { return ord(o.house) + ' house'; });
+          .map(function (o) { return hn(o.house); });
         out.push({
           name: 'Raja Yoga',
-          reason: name + ' rules ' + list(ktHouses) + ' and sits in the ' + ord(p.house) +
+          reason: name + ' rules ' + list(ktHouses) + ' and sits in ' + hn(p.house) +
             ' — a kendra-trikona lordship, the classical shape of a Raja Yoga.'
         });
       }
@@ -547,8 +550,8 @@
       if (isDhana) {
         out.push({
           name: 'Dhana Yoga',
-          reason: name + ' rules a wealth house and sits in the ' + ord(p.house) +
-            ', itself wealth-giving (2nd/5th/9th/11th) — the classical shape of a Dhana Yoga.'
+          reason: name + ' rules a wealth house and sits in ' + hn(p.house) +
+            ', itself wealth-giving (H2/H5/H9/H11) — the classical shape of a Dhana Yoga.'
         });
       }
     }
@@ -567,7 +570,7 @@
       out.push({
         name: cls + ' Yoga (Parivartana)',
         reason: name + ' and ' + dispositor + ' sit in each other’s sign — a mutual exchange between the ' +
-          ord(hA) + ' and ' + ord(hB) + ' lords, ' + cls + ' yoga in Phaladeepika’s classification.'
+          hn(hA) + ' and ' + hn(hB) + ' lords, ' + cls + ' yoga in Phaladeepika’s classification.'
       });
     });
 
@@ -600,12 +603,12 @@
     var moonSign = result.planets.Moon.signIndex;
     var nbReasons = [];
     if (debLordP && KENDRA.indexOf(debLordP.house) >= 0) {
-      nbReasons.push(debLord + ', the dispositor of ' + p.sign + ', is angular (house ' + debLordP.house + ') from your Lagna');
+      nbReasons.push(debLord + ', the dispositor of ' + p.sign + ', is angular (H' + debLordP.house + ') from your Lagna');
     }
     if (debLordP) {
       var houseFromMoon = ((debLordP.signIndex - moonSign + 12) % 12) + 1;
       if (KENDRA.indexOf(houseFromMoon) >= 0) {
-        nbReasons.push(debLord + ' is also angular from the Moon (house ' + houseFromMoon + ' counted from the Moon)');
+        nbReasons.push(debLord + ' is also angular from the Moon (H' + houseFromMoon + ' counted from the Moon)');
       }
     }
     var exLordName = null;
@@ -715,7 +718,7 @@
   // tips to malefic (modern practice, not a BPHS verse).
   var FN_TRIKONA = [5, 9], FN_KENDRA = [4, 7, 10], FN_BAD = [3, 6, 8, 11];
   var FN_NATURAL_BENEFIC = { Moon: true, Mercury: true, Jupiter: true, Venus: true };
-  function functionalNature(name, result, H) {
+  function functionalNatureCore(name, result, H) {
     var asc = result.ascendant.signIndex, E2 = H.engine, S = H.Shadbala;
     function owned(p) {
       var out = [];
@@ -725,13 +728,13 @@
     function any(hs, set) { return hs.some(function (h) { return set.indexOf(h) >= 0; }); }
     if (NODES[name]) {
       var lord = E2.SIGN_LORDS[result.planets[name].signIndex];
-      var ln = functionalNature(lord, result, H);
+      var ln = functionalNatureCore(lord, result, H);
       var house = result.planets[name].house;
       var nat = ln.nature;
       if (nat === 'mixed' && DUSTHANA.indexOf(house) >= 0) nat = 'malefic';
       return { nature: nat, houses: [], flags: [], via: lord,
         short: 'via ' + lord + ' (' + ln.nature + ')' + (nat !== ln.nature ? ', in H' + house : ''),
-        rule: 'follows its dispositor ' + lord + ' (' + ln.nature + ')' + (nat !== ln.nature ? ', tipped by the ' + ord(house) + ' house' : '') };
+        rule: 'follows its dispositor ' + lord + ' (' + ln.nature + ')' + (nat !== ln.nature ? ', tipped by ' + hn(house) + '' : '') };
     }
     var hs = owned(name).sort(function (a, b) { return a - b; });
     var flags = [];
@@ -747,13 +750,13 @@
     else if (hasTri && hasBad) {
       var mt = S && S.MOOLATRIKONA && S.MOOLATRIKONA[name];
       var mtHouse = mt ? ((mt.sign - asc + 12) % 12) + 1 : null;
-      if (mtHouse && FN_TRIKONA.indexOf(mtHouse) >= 0) { nature = 'benefic'; rule = 'trikona lord; moolatrikona in the ' + ord(mtHouse); short = 'trikona lord, MT in H' + mtHouse; }
-      else { nature = 'mixed'; rule = 'trikona and ' + (mtHouse ? ord(mtHouse) : 'malefic-house') + ' lord; moolatrikona in the ' + (mtHouse ? ord(mtHouse) : '?'); short = 'trikona + hard-house lord, MT in H' + mtHouse; }
+      if (mtHouse && FN_TRIKONA.indexOf(mtHouse) >= 0) { nature = 'benefic'; rule = 'trikona lord; moolatrikona in ' + hn(mtHouse); short = 'trikona lord, MT in H' + mtHouse; }
+      else { nature = 'mixed'; rule = 'trikona and ' + (mtHouse ? hn(mtHouse) : 'malefic-house') + ' lord; moolatrikona in ' + (mtHouse ? hn(mtHouse) : '?'); short = 'trikona + hard-house lord, MT in H' + mtHouse; }
     }
     else if (hasTri) { nature = 'benefic'; rule = 'trikona lord'; short = 'trikona lord'; }
-    else if (hs.indexOf(8) >= 0 && (name === 'Sun' || name === 'Moon')) { nature = 'neutral'; rule = '8th lord, exempt as ' + name; short = '8th lord, exempt'; }
+    else if (hs.indexOf(8) >= 0 && (name === 'Sun' || name === 'Moon')) { nature = 'neutral'; rule = 'H8 lord, exempt as ' + name; short = 'H8 lord, exempt'; }
     else if (any(hs, FN_BAD)) {
-      nature = 'malefic'; rule = 'lord of the ' + hs.filter(function (h) { return FN_BAD.indexOf(h) >= 0; }).map(ord).join(' and ');
+      nature = 'malefic'; rule = 'lord of ' + hs.filter(function (h) { return FN_BAD.indexOf(h) >= 0; }).map(hn).join(' and ');
       var kinds = [];
       if (any(hs, [3, 11])) kinds.push('trishadaya');
       if (any(hs, [6, 8])) kinds.push('dusthana');
@@ -763,9 +766,69 @@
       nature = FN_NATURAL_BENEFIC[name] ? 'malefic' : 'neutral';
       rule = FN_NATURAL_BENEFIC[name] ? 'natural benefic owning a kendra (kendradhipati dosha)' : 'natural malefic owning a kendra';
       short = FN_NATURAL_BENEFIC[name] ? 'kendradhipati dosha' : 'kendra lord';
+      // Still coloured malefic (its benefic quality is lost), but named for
+      // what it is: a natural benefic weakened by owning kendras.
+      if (FN_NATURAL_BENEFIC[name]) flags.push('weakened');
     }
-    else { nature = 'neutral'; rule = ord(hs[0]) + ' lord'; short = 'neutral by rule'; }
+    else { nature = 'neutral'; rule = hn(hs[0]) + ' lord'; short = 'neutral by rule'; }
+    // Mild: malefic only through the 3rd and/or 11th (trishadaya), with no
+    // dusthana or other hard house adding to it: a lighter malefic.
+    var mild = nature === 'malefic' && hs.every(function (h) { return h === 3 || h === 11; });
+    if (mild) flags.push('mild');
     return { nature: nature, houses: hs, flags: flags, rule: rule, short: short };
+  }
+
+  // The functional nature laid out as layers, each answering one question.
+  // The verdict is decided by functionalNatureCore; the layers show how it
+  // was reached.
+  //   1 Natural   — benefic or malefic by nature (naisargika): the starting point
+  //   2 Lordship  — the houses it rules decide the functional nature
+  //   3 Modifiers — yogakaraka, kendradhipati dosha, mild, maraka, badhaka
+  //   4 Placement — changes how it shows, never the functional nature
+  //   5 Verdict   — the layers combined
+  function functionalNature(name, result, H, beneficMap) {
+    var fn = functionalNatureCore(name, result, H);
+    var bm = beneficMap || DEFAULT_BENEFIC;
+    var P = result.planets, p = P[name];
+    var natBen = isNaturalBenefic(name, bm);
+    var nat = 'a natural ' + (natBen ? 'benefic' : 'malefic') + '.';
+    if (NODES[name]) nat = 'a natural malefic, as a node.';
+    else if (name === 'Moon') {
+      var elong = ((P.Moon.longitude - P.Sun.longitude) % 360 + 360) % 360;
+      nat = 'a natural ' + (natBen ? 'benefic: the Moon is bright' : 'malefic: the Moon is dim') +
+        ' (' + Math.round(elong) + '° from the Sun, ' + (elong < 180 ? 'waxing' : 'waning') + ').';
+    } else if (name === 'Mercury') {
+      var joined = ['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu'].filter(function (m) { return P[m] && P[m].signIndex === p.signIndex; });
+      nat = joined.length
+        ? 'a natural benefic, but afflicted: it shares ' + p.sign + ' with ' + list(joined) + ' (shown here only; the functional nature below is unchanged).'
+        : 'a natural benefic, unafflicted: no natural malefic shares its sign.';
+    }
+    var lord = NODES[name]
+      ? 'owns no sign, so it ' + fn.rule + '.'
+      : (fn.houses.length ? 'rules ' + list(fn.houses.map(hn)) + ': ' : 'rules no house: ') + fn.rule + ', so ' + fn.nature + '.';
+    var mods = [];
+    if (fn.flags.indexOf('yogakaraka') >= 0) mods.push('yogakaraka (kendra and trikona lord)');
+    if (fn.flags.indexOf('weakened') >= 0) mods.push('weakened benefic: kendradhipati dosha, a natural benefic owning only kendras loses its benefic quality');
+    if (fn.flags.indexOf('mild') >= 0) mods.push('mild (malefic only through H3/H11)');
+    if (fn.flags.indexOf('maraka') >= 0) mods.push('maraka (rules H2 or H7)');
+    if (fn.flags.indexOf('badhaka') >= 0) {
+      var md = result.ascendant.signIndex % 3;
+      mods.push('badhaka (rules ' + hn(md === 0 ? 11 : md === 1 ? 9 : 7) + ', the obstructing house for a ' + ['movable', 'fixed', 'dual'][md] + ' ascendant)');
+    }
+    var place = NODES[name]
+      ? 'it can tip a mixed dispositor to malefic in a dusthana; otherwise it changes how it shows, not its nature.'
+      : 'in ' + hn(p.house) + ', which changes how it shows, not its functional nature.';
+    var verdict = (fn.flags.indexOf('weakened') >= 0 ? 'weakened benefic (reads malefic)' : fn.nature) + (fn.flags.indexOf('mild') >= 0 ? ' (mild)' : '') + (fn.flags.indexOf('yogakaraka') >= 0 ? ', yogakaraka' : '') +
+      ((fn.nature === 'benefic' || fn.nature === 'malefic') && natBen !== (fn.nature === 'benefic')
+        ? ': lordship overrides its natural ' + (natBen ? 'benefic' : 'malefic') + ' nature' : '') + '.';
+    fn.layers = [
+      { title: 'Natural', text: nat },
+      { title: 'Lordship', text: lord },
+      { title: 'Modifiers', text: mods.length ? mods.join('; ') + '.' : 'none apply.' },
+      { title: 'Placement', text: place },
+      { title: 'Verdict', text: verdict }
+    ];
+    return fn;
   }
 
   // The reading actually used to drive yoga scanning and the FROM verdict:
@@ -815,7 +878,7 @@
         out.push({
           name: v.name, dusthanaOwned: v.dusthana, lord: lord,
           lordHouse: lp.house, isPrimaryLord: E2.SIGN_LORDS[signIdx] === lord,
-          reason: lord + ', lord of your ' + ord(v.dusthana) + ' house, sits in the ' + ord(lp.house) +
+          reason: lord + ', lord of your ' + hn(v.dusthana) + ', sits in ' + hn(lp.house) +
             ' — itself a dusthana. A dusthana lord posited in another dusthana neutralises its own ' +
             'affliction, the classical shape of ' + v.name + ' — turning what would otherwise be a weak, ' +
             'afflicted placement into an unlikely source of strength. (Whether a benefic aspect on ' + lord +
@@ -869,9 +932,9 @@
           .filter(function (h) { return TRIKONA.indexOf(h) >= 0; });
         out.push({
           planets: [a, b], association: assoc,
-          reason: branch.kLord + ' (House ' + kHouses.join('/') + ' lord, a kendra) in House ' +
-            result.planets[branch.kLord].house + ', and ' + branch.tLord + ' (House ' + tHouses.join('/') +
-            ' lord, a trikona) in House ' + result.planets[branch.tLord].house +
+          reason: branch.kLord + ' (H' + kHouses.join('/H') + ' lord, a kendra) in H' +
+            result.planets[branch.kLord].house + ', and ' + branch.tLord + ' (H' + tHouses.join('/H') +
+            ' lord, a trikona) in H' + result.planets[branch.tLord].house +
             ', are linked — a two-planet Raja Yoga.'
         });
       }
@@ -905,8 +968,8 @@
         // object for anything that needs it, left out of the reason text.
         out.push({
           planets: [a, b], association: assoc,
-          reason: a + ' (House ' + aWealth.join('/') + ' lord) in House ' + result.planets[a].house +
-            ', and ' + b + ' (House ' + bWealth.join('/') + ' lord) in House ' + result.planets[b].house +
+          reason: a + ' (H' + aWealth.join('/H') + ' lord) in H' + result.planets[a].house +
+            ', and ' + b + ' (H' + bWealth.join('/H') + ' lord) in H' + result.planets[b].house +
             ', are linked — a two-planet Dhana Yoga.'
         });
       }
@@ -969,7 +1032,7 @@
       if (y.name === 'Lakshmi Narayana Yoga') {
         var house = ((result.planets.Mercury.signIndex - result.ascendant.signIndex + 12) % 12) + 1;
         var kt = [KENDRA.indexOf(house) >= 0 ? 'kendra' : '', TRIKONA.indexOf(house) >= 0 ? 'trikona' : ''].filter(Boolean);
-        reason += ' Here they sit together in the ' + ord(house) + ' house' +
+        reason += ' Here they sit together in ' + hn(house) +
           (kt.length ? ', a ' + kt.join(' and ') + ', where the yoga is at its best' : ', outside the kendras and trikonas, so it is milder') +
           '; ' + n1(arc(result.planets.Mercury.longitude, result.planets.Venus.longitude)) + '° apart.';
         ['Mercury', 'Venus'].forEach(function (n) {
@@ -1002,7 +1065,7 @@
       out.push({
         name: MAHAPURUSHA_NAMES[name] + ' Yoga', planet: name,
         reason: name + ' is ' + (isEx ? 'exalted' : 'in its own sign') + ' in ' + p.sign +
-          ', a kendra (house ' + p.house + ') from the Lagna.'
+          ', a kendra (H' + p.house + ') from the Lagna.'
       });
     });
     return out;
@@ -1033,7 +1096,7 @@
         out.push({
           name: cls + ' Yoga (Parivartana)', planets: [a, b],
           reason: a + ' and ' + b + ' sit in each other’s sign — a mutual exchange between the ' +
-            ord(hA) + ' and ' + ord(hB) + ' lords, ' + cls + ' yoga in Phaladeepika’s classification.'
+            hn(hA) + ' and ' + hn(hB) + ' lords, ' + cls + ' yoga in Phaladeepika’s classification.'
         });
       });
     });
@@ -1078,11 +1141,11 @@
       var steps = chain.map(function (n, i) {
         var nxt = chain[(i + 1) % chain.length];
         var owns = H.housesOwnedBy(n, ascSign).map(function (o) { return o.house; });
-        return n + ' (lord of ' + owns.map(ord).join(' and ') + ') sits in the ' + ord(houseOf(n)) + ', ' + nxt + '’s sign';
+        return n + ' (lord of ' + owns.map(hn).join(' and ') + ') sits in ' + hn(houseOf(n)) + ', ' + nxt + '’s sign';
       });
       out.push({
         name: cls + ' Yoga (dispositor loop)', planets: chain, houses: houses, cls: cls, links: links, weakest: weakest,
-        reason: steps.join('; ') + ' — a closed chain linking houses ' + houses.map(ord).join(', ') +
+        reason: steps.join('; ') + ' — a closed chain linking ' + houses.map(hn).join(', ') +
           ', so their matters work as one system. Links: ' +
           links.map(function (l) { return l.planet + '→' + l.host + ' ' + l.rel; }).join(', ') + '. ' +
           (LINK_RANK[weakest.rel] >= 3 ? 'Every link is friendly, so the chain runs smoothly.'
@@ -1198,7 +1261,7 @@
       var lh = ((lp.signIndex - ascSign + 12) % 12) + 1;
       mod = lord === self || lp.signIndex === signIdx
         ? lord + ', its lord, stands in its own sign, so it acts on its own terms.'
-        : lord + ', its lord, sits in the ' + ord(lh) + ' house, directing it toward ' + ARCHETYPE_HOUSE[lh] + '.';
+        : lord + ', its lord, sits in ' + hn(lh) + ', directing it toward ' + ARCHETYPE_HOUSE[lh] + '.';
     }
     return { role: a[0], text: a[1] + ' ' + mod };
   }
@@ -1211,7 +1274,7 @@
   function tripodInputs(result, sb, H, tripod) {
     var E2 = H.engine, asc = result.ascendant, ascSign = asc.signIndex;
     tripod = tripod || tripodImpact(result, sb, H);
-    function where(n) { var q = result.planets[n]; return n + ' in ' + q.sign + ', ' + ord(q.house) + ' house'; }
+    function where(n) { var q = result.planets[n]; return n + ' in ' + q.sign + ', ' + hn(q.house); }
     function deg(x) { return typeof x.degree === 'number' && isFinite(x.degree) ? ' ' + x.degreeFormatted : ''; }
     function influences(key, target) {
       var hits = tripod[key];
@@ -1237,13 +1300,13 @@
       var key = pair[0], name = pair[1], p = result.planets[name];
       var dig = H.dignityOf(name, p);
       var dignity = dig.length ? dig[0].full : signRelationOf(result, H, name, p.signIndex);
-      var lines = [{ text: name + ' in ' + p.sign + deg(p) + ', ' + ord(p.house) + ' house' + (p.nakshatra ? ' · ' + p.nakshatra : '') +
+      var lines = [{ text: name + ' in ' + p.sign + deg(p) + ', ' + hn(p.house) + (p.nakshatra ? ' · ' + p.nakshatra : '') +
         (dignity ? ' · ' + dignity : ''), tone: 'neutral' }];
       var owned = H.housesOwnedBy(name, ascSign);
-      if (owned.length) lines.push({ text: 'Rules the ' + owned.map(function (o) { return ord(o.house) + ' (' + o.sign + ')'; }).join(' and '), tone: 'neutral' });
+      if (owned.length) lines.push({ text: 'Rules ' + owned.map(function (o) { return hn(o.house) + ' (' + o.sign + ')'; }).join(' and '), tone: 'neutral' });
       var disp = E2.SIGN_LORDS[p.signIndex];
       var exchange = disp !== name && E2.SIGN_LORDS[result.planets[disp].signIndex] === name;
-      if (exchange) lines.push({ text: 'Exchanges signs with ' + disp + ' (' + ord(p.house) + ' ↔ ' + ord(result.planets[disp].house) + ')', tone: 'neutral' });
+      if (exchange) lines.push({ text: 'Exchanges signs with ' + disp + ' (' + hn(p.house) + ' ↔ ' + hn(result.planets[disp].house) + ')', tone: 'neutral' });
       var inf = influences(key, name);
       var conj = inf.filter(function (l) { return l.conj; }), rest = inf.filter(function (l) { return !l.conj; });
       lines = lines.concat(conj);
@@ -1427,9 +1490,9 @@
   var AKRITI = [
     { name: 'Gada', sets: [[1, 4], [4, 7], [7, 10], [10, 1]], where: 'two adjacent kendras',
       text: 'wealth earned through steady effort, learning and devotion to duty' },
-    { name: 'Shakata', sets: [[1, 7]], where: 'the 1st and 7th',
+    { name: 'Shakata', sets: [[1, 7]], where: 'H1 and H7',
       text: 'fortunes that rise and fall like a cart’s wheel, with toil and periods of want' },
-    { name: 'Vihaga', sets: [[4, 10]], where: 'the 4th and 10th',
+    { name: 'Vihaga', sets: [[4, 10]], where: 'H4 and H10',
       text: 'a restless, travelling life — a go-between or messenger, not easily settled' },
     { name: 'Shringataka', sets: [[1, 5, 9]], where: 'the trines 1, 5 and 9',
       text: 'happiness, good fortune and favour from those in authority' },
@@ -1439,27 +1502,27 @@
       text: 'fame, virtue, wealth and a long life' },
     { name: 'Vapi', sets: [[2, 5, 8, 11], [3, 6, 9, 12]], where: 'all four panapharas or all four apoklimas',
       text: 'accumulated wealth and comfort, held onto rather than spent' },
-    { name: 'Yupa', sets: [consecutive(1, 4)], where: 'the four houses from the 1st',
+    { name: 'Yupa', sets: [consecutive(1, 4)], where: 'the four houses from H1',
       text: 'generosity, virtue and devotion to sacred duty' },
-    { name: 'Shara (Ishu)', sets: [consecutive(4, 4)], where: 'the four houses from the 4th',
+    { name: 'Shara (Ishu)', sets: [consecutive(4, 4)], where: 'the four houses from H4',
       text: 'a sharp, forceful nature, drawn to hard or harsh work' },
-    { name: 'Shakti', sets: [consecutive(7, 4)], where: 'the four houses from the 7th',
+    { name: 'Shakti', sets: [consecutive(7, 4)], where: 'the four houses from H7',
       text: 'long life and skill in contests, with little ease or wealth' },
-    { name: 'Danda', sets: [consecutive(10, 4)], where: 'the four houses from the 10th',
+    { name: 'Danda', sets: [consecutive(10, 4)], where: 'the four houses from H10',
       text: 'separation from those dear, and service to others' },
-    { name: 'Nauka', sets: [consecutive(1, 7)], where: 'the seven houses from the 1st',
+    { name: 'Nauka', sets: [consecutive(1, 7)], where: 'the seven houses from H1',
       text: 'fame and gain, especially through water or trade, with a grasping streak' },
-    { name: 'Kuta', sets: [consecutive(4, 7)], where: 'the seven houses from the 4th',
+    { name: 'Kuta', sets: [consecutive(4, 7)], where: 'the seven houses from H4',
       text: 'a hard, guarded nature and difficult means' },
-    { name: 'Chhatra', sets: [consecutive(7, 7)], where: 'the seven houses from the 7th',
+    { name: 'Chhatra', sets: [consecutive(7, 7)], where: 'the seven houses from H7',
       text: 'kindness and support for others, happy early and late in life' },
-    { name: 'Chapa (Dhanus)', sets: [consecutive(10, 7)], where: 'the seven houses from the 10th',
+    { name: 'Chapa (Dhanus)', sets: [consecutive(10, 7)], where: 'the seven houses from H10',
       text: 'a secretive, enterprising nature, happiest in middle life' },
     { name: 'Ardha Chandra', sets: [2, 3, 5, 6, 8, 9, 11, 12].map(function (h) { return consecutive(h, 7); }),
       where: 'seven consecutive houses starting from a non-kendra', text: 'good looks, command over others and wealth' },
-    { name: 'Chakra', sets: [[1, 3, 5, 7, 9, 11]], where: 'the six alternate houses from the 1st',
+    { name: 'Chakra', sets: [[1, 3, 5, 7, 9, 11]], where: 'the six alternate houses from H1',
       text: 'rulership and command — among the most exalted of the shapes' },
-    { name: 'Samudra', sets: [[2, 4, 6, 8, 10, 12]], where: 'the six alternate houses from the 2nd',
+    { name: 'Samudra', sets: [[2, 4, 6, 8, 10, 12]], where: 'the six alternate houses from H2',
       text: 'abundant wealth and enjoyments, living like royalty' }
   ];
 
@@ -1513,7 +1576,7 @@
       var set = a.sets.filter(fills)[0];
       if (set) {
         out.push({ group: 'Akriti', name: a.name + ' Yoga', reason: 'The seven planets fill ' + a.where +
-          ' (houses ' + set.join(', ') + ') — ' + a.text + '.' });
+          ' (' + set.map(hn).join(', ') + ') — ' + a.text + '.' });
       }
     });
     // Vajra / Yava — benefics and malefics split between the kendra pairs.
@@ -1525,12 +1588,12 @@
              set.every(function (h) { return hs.indexOf(h) >= 0; });
     }
     if (splitFills(ben, [1, 7]) && splitFills(mal, [4, 10])) {
-      out.push({ group: 'Akriti', name: 'Vajra Yoga', reason: 'Natural benefics fill the 1st and 7th and natural ' +
-        'malefics the 4th and 10th — happy early and late in life, brave and fortunate.' });
+      out.push({ group: 'Akriti', name: 'Vajra Yoga', reason: 'Natural benefics fill H1 and H7 and natural ' +
+        'malefics H4 and H10 — happy early and late in life, brave and fortunate.' });
     }
     if (splitFills(mal, [1, 7]) && splitFills(ben, [4, 10])) {
-      out.push({ group: 'Akriti', name: 'Yava Yoga', reason: 'Natural malefics fill the 1st and 7th and natural ' +
-        'benefics the 4th and 10th — virtuous and generous, happiest in middle life.' });
+      out.push({ group: 'Akriti', name: 'Yava Yoga', reason: 'Natural malefics fill H1 and H7 and natural ' +
+        'benefics H4 and H10 — virtuous and generous, happiest in middle life.' });
     }
     // Vajra and Yava are Kamala (all four kendras) with a specific
     // benefic/malefic split, so the more specific one replaces Kamala.
@@ -1723,7 +1786,7 @@
       dispFact = 'Its own dispositor — ' + name + ' rules ' + p.sign;
       dispInt = 'There is no employer above it. Nothing filters or qualifies the placement, which makes the rungs below carry more weight than usual.';
     } else {
-      dispFact = p.sign + '’s lord ' + dispositor + ' in ' + dp.sign + ', house ' + dp.house +
+      dispFact = p.sign + '’s lord ' + dispositor + ' in ' + dp.sign + ', H' + dp.house +
         (dRes ? ', ' + Math.round(dRes.percent) + '%' : '') +
         (rel ? '. ' + name + ' regards it as a panchadha ' + rel.panchadha : '');
       var strong = dRes && dRes.percent >= 100;
@@ -1735,10 +1798,10 @@
             : 'It');
       dispInt = 'The employer. ' + dispositor + ' holds ' + name + '’s results, so its condition qualifies everything above. ' +
         relClause + ' ' +
-        (!dRes ? 'sits in ' + dp.sign + ', house ' + dp.house + '; its strength is not measurable here.'
+        (!dRes ? 'sits in ' + dp.sign + ', H' + dp.house + '; its strength is not measurable here.'
           : strong ? 'is above its own minimum, so the support is real.'
           : 'is below its own minimum, so the support is willing rather than powerful.') +
-        (DUSTHANA.indexOf(dp.house) >= 0 ? ' Note it sits in a dusthana (house ' + dp.house + '), which drags on what it can pass along.' : '');
+        (DUSTHANA.indexOf(dp.house) >= 0 ? ' Note it sits in a dusthana (H' + dp.house + '), which drags on what it can pass along.' : '');
     }
     var dispSimple;
     if (dispositor === name) {
@@ -1761,7 +1824,7 @@
     var cls = classesOf(p.house);
     var dig = res ? res.dig : null;
     var digHome = DIG_HOUSE[name];
-    var hFact = 'House ' + p.house + ' — ' + HOUSE_TEXT[p.house] +
+    var hFact = 'H' + p.house + ' — ' + HOUSE_TEXT[p.house] +
       (cls.length ? ' · ' + cls.join(', ') : '') +
       (dig === null ? '' : ' · Dig bala ' + n2(dig) + '/60');
     var hInt = 'The field, and nothing below may move it: results land in ' +
@@ -1786,7 +1849,7 @@
       : '.');
     var hcw = classWord(cls);
     add('4 · House', hFact, hInt, hSimple,
-      'This goes into ' + tag(HOUSE_KEYWORD[p.house], ord(p.house) + ' house') +
+      'This goes into ' + tag(HOUSE_KEYWORD[p.house], hn(p.house)) +
       (hcw ? ', ' + tag(hcw.word, hcw.src) : '') + '.');
 
     // ---- 5 · Lordship (+ emergent exchange) ----
@@ -1805,14 +1868,14 @@
       lFact = 'Owns no sign (Parashari). Acts through ' + list(agents);
       lInt = 'The nodes own nothing, so this rung is borrowed: ' + name + ' delivers the affairs of whatever ' +
         list(agents.map(function (a) {
-          var o = H.housesOwnedBy(a, ascSign).map(function (x) { return ord(x.house); });
+          var o = H.housesOwnedBy(a, ascSign).map(function (x) { return hn(x.house); });
           return a + (o.length ? ' (lord of the ' + list(o) + ')' : '');
-        })) + ' rules, filtered through its own placement in house ' + p.house + '.';
+        })) + ' rules, filtered through its own placement in H' + p.house + '.';
     } else {
-      lFact = 'Owns ' + list(owned.map(function (o) { return o.sign + ' = the ' + ord(o.house); }));
+      lFact = 'Owns ' + list(owned.map(function (o) { return o.sign + ' = ' + hn(o.house); }));
       var ownedHouses = owned.map(function (o) { return o.house; });
-      lInt = 'Lordship extends the field. As ' + list(owned.map(function (o) { return 'the ' + ord(o.house) + ' lord'; })) +
-        ' placed in the ' + ord(p.house) + ', it carries ' +
+      lInt = 'Lordship extends the field. As ' + list(owned.map(function (o) { return hn(o.house) + ' lord'; })) +
+        ' placed in ' + hn(p.house) + ', it carries ' +
         list(owned.map(function (o) { return HOUSE_TEXT[o.house].split(', ').slice(0, 2).join(', '); })) +
         ' into ' + HOUSE_TEXT[p.house].split(', ').slice(0, 2).join(', ') + '. ';
       var kt = ownedHouses.some(function (h) { return KENDRA.indexOf(h) >= 0; }) && TRIKONA.indexOf(p.house) >= 0 ||
@@ -1826,7 +1889,7 @@
       if (ownedHouses.some(function (h) { return DUSTHANA.indexOf(h) >= 0; })) {
         lInt += 'It also rules a dusthana, so some of what it carries is debt, illness or upheaval rather than gain. ';
       }
-      lInt += 'This is a far more specific statement than "' + name + ' in the ' + ord(p.house) + '".';
+      lInt += 'This is a far more specific statement than "' + name + ' in ' + hn(p.house) + '".';
       var lYogas = [];
       if (kt) lYogas.push('Raja Yoga shape — kendra/trikona lord');
       if (isDhana) lYogas.push('Dhana Yoga shape — wealth houses linked');
@@ -1857,23 +1920,23 @@
           : '');
     }
     var lIllus = owned.length
-      ? 'It carries ' + list(owned.map(function (o) { return tag(HOUSE_KEYWORD[o.house], 'owns the ' + ord(o.house)); })) +
-        ' into ' + tag(HOUSE_KEYWORD[p.house], 'sits in the ' + ord(p.house)) + '.'
+      ? 'It carries ' + list(owned.map(function (o) { return tag(HOUSE_KEYWORD[o.house], 'owns ' + hn(o.house)); })) +
+        ' into ' + tag(HOUSE_KEYWORD[p.house], 'sits in ' + hn(p.house)) + '.'
       : 'The ' + tag(PLANET_KEYWORD[name], name) + ' runs ' + tag('borrowed', 'owns nothing') + '.';
     add('5 · Lordship', lFact, lInt, lSimple, lIllus);
     if (exchange) {
       add('5b · Emergent',
-        dispositor + ' (' + ord(exchange.hA) + ' lord) sits in ' + name + '’s sign, while ' + name +
-        ' (' + ord(exchange.hB) + ' lord) sits in ' + dispositor + '’s — a mutual exchange. ' +
+        dispositor + ' (' + hn(exchange.hA) + ' lord) sits in ' + name + '’s sign, while ' + name +
+        ' (' + hn(exchange.hB) + ' lord) sits in ' + dispositor + '’s — a mutual exchange. ' +
         exchange.cls + ' Yoga (parivartana)',
-        'A parivartana between the ' + ord(exchange.hA) + ' and ' + ord(exchange.hB) +
+        'A parivartana between ' + hn(exchange.hA) + ' and ' + hn(exchange.hB) +
         ' lords — ' + exchange.cls + ' yoga in Phaladeepika’s classification' +
         (exchange.cls === 'Maha' ? ', the auspicious class' : exchange.cls === 'Dainya' ? ', the difficult class, since a dusthana is involved' : ', the mixed class') +
         '. The two houses now behave as one system. This is the point of the method: the yoga is invisible at rung 3 alone and at rung 5 alone, and exists only when both are held together.',
         cap(SHORT_NOUN[exchange.hA]) + ' and ' + SHORT_NOUN[exchange.hB] + ' now work as one — ' +
         (exchange.cls === 'Maha' ? 'a good sign.' : exchange.cls === 'Dainya' ? 'a difficult one.' : 'a mixed one.'),
-        tag(HOUSE_KEYWORD[exchange.hA], ord(exchange.hA) + ' house') + ' and ' +
-        tag(HOUSE_KEYWORD[exchange.hB], ord(exchange.hB) + ' house') + ' become one — ' +
+        tag(HOUSE_KEYWORD[exchange.hA], hn(exchange.hA)) + ' and ' +
+        tag(HOUSE_KEYWORD[exchange.hB], hn(exchange.hB)) + ' become one — ' +
         tag(exchange.cls === 'Maha' ? 'good' : exchange.cls === 'Dainya' ? 'hard' : 'mixed', exchange.cls + ' yoga') + '.');
     }
 
@@ -1948,7 +2011,7 @@
     });
     var cast = H.aspectsCastBy(name, result);
     var castSigns = (H.ASPECT_HOUSES[name] || [7]).map(function (n) {
-      return E.SIGNS[(p.signIndex + n - 1) % 12] + ' (' + ord(n) + ', house ' + (((p.house - 1 + n - 1) % 12) + 1) + ')';
+      return E.SIGNS[(p.signIndex + n - 1) % 12] + ' (' + ord(n) + ', H' + (((p.house - 1 + n - 1) % 12) + 1) + ')';
     });
     var drik = res ? res.drikDetail : null;
     var aFact = (onto.length
@@ -2189,7 +2252,7 @@
       if (artefact.length) T.artefact = ('Panchadha reads hostile toward ' + list(artefact) + ', but only because same-sign is always a tatkalika enemy. The natural relation is not hostile — read this as an artefact, not a conflict.');
     }
     if (MARAKA.indexOf(p.house) >= 0 && (KENDRA.indexOf(p.house) >= 0 || p.house === 2)) {
-      T.maraka = ('House ' + p.house + ' is both ' + (p.house === 2 ? 'the wealth house' : 'a kendra') + ' and a maraka sthana — the same field carries the benefit and the caution.');
+      T.maraka = ('H' + p.house + ' is both ' + (p.house === 2 ? 'the wealth house' : 'a kendra') + ' and a maraka sthana — the same field carries the benefit and the caution.');
     }
     if (md && md.end < today && !nextAd) {
       T.noWindow = 'Its Mahadasha is past and no further antardasha falls in the computed span — the chain above has no remaining window of its own.';
@@ -2212,7 +2275,7 @@
       lordClause = name + ' rules the very sign it occupies here';
     } else if (owned.length) {
       lordClause = name + ' acts as ' + list(owned.map(function (o) {
-        return 'the ruler of your ' + ord(o.house) + ' house of ' + HOUSE_TEXT[o.house].split(', ')[0];
+        return 'the ruler of ' + hn(o.house) + ', your house of ' + HOUSE_TEXT[o.house].split(', ')[0];
       }));
     } else {
       // Unreachable in practice now — owned.length is never 0 for any of the
@@ -2221,7 +2284,7 @@
       lordClause = name + ' owns no house of its own here' + (isNode ? ', and expresses through ' + dispositor : '');
     }
     narr.push('For your ' + ascSignName + ' Ascendant, ' + lordClause +
-      ' and is placed in your ' + ord(p.house) + ' house of ' + list(placeHouseWords) +
+      ' and is placed in ' + hn(p.house) + ', your house of ' + list(placeHouseWords) +
       ' in the ' + (SIGN_ADJ[p.sign] || 'distinctive') + ' sign of ' + p.sign + '.');
 
     if (!noDeg) {
@@ -2269,12 +2332,12 @@
     } else {
       var dispHouseWords = list(HOUSE_TEXT[dp.house].split(', ').slice(0, 2));
       if (exchange) {
-        narr.push('Because ' + name + '’s dispositor, ' + dispositor + ', is sitting in your ' + ord(dp.house) +
+        narr.push('Because ' + name + '’s dispositor, ' + dispositor + ', is sitting in ' + hn(dp.house) +
           ' house of ' + dispHouseWords + ', it creates a ' + exchange.cls + ' Yoga — a parivartana, a mutual exchange — ' +
           'a continuous, mutually supportive loop where ' +
           HOUSE_TEXT[dp.house].split(', ')[0] + ' and ' + HOUSE_TEXT[p.house].split(', ')[0] + ' flow directly into one another.');
       } else {
-        narr.push('Because ' + name + '’s dispositor, ' + dispositor + ', is sitting in your ' + ord(dp.house) +
+        narr.push('Because ' + name + '’s dispositor, ' + dispositor + ', is sitting in ' + hn(dp.house) +
           ' house of ' + dispHouseWords + ', some of what this placement promises depends on how well that house is doing in your life.');
       }
     }
@@ -2304,6 +2367,54 @@
     10: ['Sun', 'Mercury', 'Jupiter', 'Saturn'], 11: ['Jupiter'], 12: ['Saturn']
   };
 
+  // ---- Bhavat Bhavam: "the house from the house" ----
+  // The Nth house counted from house N (house N itself is 1), i.e. 2N−1 mod 12.
+  // The 1st is its own bhavat bhavam. How far to read each derivation is the
+  // app's own convention (BHAVAT_BHAVAM_MEANING); entries marked classic are
+  // the widely agreed ones, the rest are extensions and are labelled so.
+  function bhavatBhavamHouse(h) { return ((2 * (h - 1)) % 12) + 1; }
+  var BHAVAT_BHAVAM_MEANING = {
+    2: { classic: false, text: 'the effort and initiative the family’s wealth rests on' },
+    3: { classic: true, text: 'a second younger sibling, the sibling’s own sibling' },
+    4: { classic: true, text: 'the mother’s own mother, the maternal grandmother' },
+    5: { classic: true, text: 'a child’s own children, the grandchildren' },
+    6: { classic: false, text: 'whether service, debt and rivalry resolve into gain' },
+    7: { classic: true, text: 'the spouse’s own partner, which is the native: the marriage is judged from the self' },
+    8: { classic: true, text: 'the staying power behind life itself: H3 is the classical house of longevity, the 8th from H8' },
+    9: { classic: true, text: 'the father’s own father, the grandfather' },
+    10: { classic: false, text: 'the dealings with other people that a career depends on' },
+    11: { classic: false, text: 'the fortune that gains rest on' },
+    12: { classic: false, text: 'whether loss and spending come back as gain' }
+  };
+
+  // The reading for house -> its bhavat bhavam: the derived house's sign,
+  // lord (dignity, placement), occupants, Bhava Bala rank and the tallied
+  // verdict. Shared by the house chain's rung 12 and by the Bhava Bala
+  // framework's house row, so the two never drift. rankOf maps house -> its
+  // Bhava Bala rank (1 = strongest), or is empty when unavailable.
+  function bhavatBhavamReading(house, result, H, beneficMap, rankOf) {
+    var E = H.engine, ascSign = result.ascendant.signIndex;
+    var h2 = bhavatBhavamHouse(house);
+    var signIdx = (ascSign + h2 - 1) % 12;
+    var lord = E.SIGN_LORDS[signIdx], lp = result.planets[lord];
+    var occ = H.PLANET_ORDER.filter(function (q) { return result.planets[q].signIndex === signIdx; });
+    function ben(q) { return NODES[q] ? false : !!beneficMap[q]; }
+    var dig = dignityVote(lord, result, H);
+    var cls = classesOf(lp.house);
+    var place = cls.indexOf('dusthana') >= 0 ? -1
+      : (cls.indexOf('kendra') >= 0 || cls.indexOf('trikona') >= 0) ? 1 : 0;
+    var occVote = Math.max(-1, Math.min(1, occ.filter(ben).length - occ.filter(function (q) { return !ben(q); }).length));
+    var rank = (rankOf && rankOf[h2]) || null;
+    var rankVote = rank ? (rank <= 4 ? 1 : rank >= 9 ? -1 : 0) : 0;
+    var score = dig.v + place + occVote + rankVote;
+    return {
+      house: house, h2: h2, sign: E.SIGNS[signIdx], lord: lord, lordHouse: lp.house, dig: dig,
+      place: place, occ: occ, occVote: occVote, rank: rank, score: score,
+      verdict: score >= 2 ? 'supports' : score <= -2 ? 'undermines' : 'neutral',
+      meaning: BHAVAT_BHAVAM_MEANING[house] || null
+    };
+  }
+
   function bhavaChain(house, result, sb, H) {
     var E = H.engine;
     var ascSign = result.ascendant.signIndex;
@@ -2323,7 +2434,7 @@
     // (Bhava Drishti) — both already on hand as sb/result. Ranked against the
     // other eleven houses so rung 10 and the summary can say *how* strong,
     // not just a raw Virupa figure.
-    var myBala = null, myBalaRank = null;
+    var myBala = null, myBalaRank = null, balaAllMap = null, balaRankOf = {};
     if (!noDeg && sb && sb.results && H.Shadbala && typeof H.Shadbala.bhavaBala === 'function') {
       try {
         var balaLongitudes = {};
@@ -2336,11 +2447,12 @@
           ascLon: result.ascendant.longitude, mcLon: sb.context && sb.context.midheaven, isDay: sb.context && sb.context.isDay
         });
         myBala = balaAll[house];
+        balaAllMap = balaAll;
         var balaRanked = [];
         for (var bh = 1; bh <= 12; bh++) balaRanked.push(balaAll[bh]);
         balaRanked.sort(function (a, b) { return b.total - a.total; });
-        balaRanked.forEach(function (b, idx) { if (b.house === house) myBalaRank = idx + 1; });
-      } catch (balaErr) { myBala = null; myBalaRank = null; }
+        balaRanked.forEach(function (b, idx) { balaRankOf[b.house] = idx + 1; if (b.house === house) myBalaRank = idx + 1; });
+      } catch (balaErr) { myBala = null; myBalaRank = null; balaAllMap = null; balaRankOf = {}; }
     }
 
     var rungs = [], T = {};
@@ -2356,7 +2468,7 @@
 
     // ---- 0 · House ----
     add('0 · House',
-      'House ' + house + ' — ' + HOUSE_TEXT[house] + (cls.length ? ' · ' + cls.join(', ') : ''),
+      'H' + house + ' — ' + HOUSE_TEXT[house] + (cls.length ? ' · ' + cls.join(', ') : ''),
       'The subject is ' + HOUSE_TEXT[house].split(', ').slice(0, 3).join(', ') + '. ' +
       (cls.indexOf('kendra') >= 0 ? 'As a kendra it is structural — a pillar of the life rather than a detail. ' : '') +
       (cls.indexOf('trikona') >= 0 ? 'As a trikona it is fortunate ground, and its lord is auspicious wherever it goes. ' : '') +
@@ -2369,7 +2481,7 @@
         : 'A steady, ordinary part of life.'),
       (function () {
         var cw = classWord(cls);
-        return 'This is about ' + tag(HOUSE_KEYWORD[house], ord(house) + ' house') + (cw ? ', ' + tag(cw.word, cw.src) : '') + '.';
+        return 'This is about ' + tag(HOUSE_KEYWORD[house], hn(house)) + (cw ? ', ' + tag(cw.word, cw.src) : '') + '.';
       })());
 
     // ---- 1 · Sign ----
@@ -2385,7 +2497,7 @@
            : 'mid-sign, so the qualities are expressed maturely rather than rawly.')
         : 'Under whole-sign houses the house takes the whole of ' + sign + ', so there is no cusp degree to weigh.'),
       'This part of life ' + MOD_SIMPLE[mod] + ', and works ' + ELE_SIMPLE[ele] + '.',
-      'The ' + tag(HOUSE_KEYWORD[house], ord(house) + ' house') + ' seeks ' + tag(SIGN_KEYWORD[sign], sign) + '.');
+      'The ' + tag(HOUSE_KEYWORD[house], hn(house)) + ' seeks ' + tag(SIGN_KEYWORD[sign], sign) + '.');
 
     // ---- 2 · Occupants ----
     var occ = H.PLANET_ORDER.filter(function (q) { return result.planets[q].signIndex === signIdx; });
@@ -2411,7 +2523,7 @@
       var karakaHere = (KARAKA_OF_HOUSE[house] || []).filter(function (k) { return occ.indexOf(k) >= 0; });
       if (karakaHere.length) {
         oInt += ' Note ' + list(karakaHere) + ' is the karaka of this very house — the classical dictum *karako house nashaya* warns that a karaka sitting in its own house harms it.';
-        T.karako = list(karakaHere) + ' is both the karaka of house ' + house + ' and an occupant of it — auspicious by strength, inauspicious by the karako house nashaya rule. The tradition disagrees with itself here.';
+        T.karako = list(karakaHere) + ' is both the karaka of H' + house + ' and an occupant of it — auspicious by strength, inauspicious by the karako house nashaya rule. The tradition disagrees with itself here.';
       }
       if (occ.indexOf('Moon') >= 0 && occ.indexOf('Jupiter') >= 0) {
         oFact += '. Gaja Kesari Yoga (Moon–Jupiter conjunction)';
@@ -2430,17 +2542,17 @@
     }
     var oIllus;
     if (!occ.length) {
-      oIllus = 'The ' + tag(HOUSE_KEYWORD[house], ord(house) + ' house') + ' stands ' + tag('empty', 'no occupants') + '.';
+      oIllus = 'The ' + tag(HOUSE_KEYWORD[house], hn(house)) + ' stands ' + tag('empty', 'no occupants') + '.';
     } else {
       var oTone = goodOcc.length && hardOcc.length ? 'mixed' : goodOcc.length ? 'help' : 'strain';
-      oIllus = 'The ' + tag(HOUSE_KEYWORD[house], ord(house) + ' house') + ' holds ' + tag(oTone, list(occ)) + '.';
+      oIllus = 'The ' + tag(HOUSE_KEYWORD[house], hn(house)) + ' holds ' + tag(oTone, list(occ)) + '.';
     }
     add('2 · Occupants', oFact, oInt, oSimple, oIllus);
 
     // ---- 3 · Lord's placement ----
     var fromOwn = ((lp.house - house + 12) % 12) + 1;
     add('3 · Lord’s placement',
-      lord + ' in ' + lp.sign + ' ' + lp.degreeFormatted + ', house ' + lp.house +
+      lord + ' in ' + lp.sign + ' ' + lp.degreeFormatted + ', H' + lp.house +
       (lp.retrograde && !NODES[lord] ? ', retrograde' : '') + ' — the ' + ord(fromOwn) + ' from this house',
       'Where the lord goes, the house’s results are delivered. This house’s affairs therefore express through ' +
       HOUSE_TEXT[lp.house].split(', ').slice(0, 3).join(', ') + '. ' +
@@ -2457,7 +2569,7 @@
         : classesOf(lp.house).indexOf('dusthana') >= 0 ? ', a hard house, which costs it.'
         : (classesOf(lp.house).indexOf('kendra') >= 0 || classesOf(lp.house).indexOf('trikona') >= 0)
           ? ', and the owner is well placed.' : '.'),
-      'Its results show up in ' + tag(HOUSE_KEYWORD[lp.house], lord + ' in the ' + ord(lp.house)) + '.');
+      'Its results show up in ' + tag(HOUSE_KEYWORD[lp.house], lord + ' in ' + hn(lp.house)) + '.');
 
     // ---- 4 · Lord's dignity & dispositor ----
     var ldg = H.dignityOf(lord, lp);
@@ -2470,7 +2582,7 @@
       (ldg.length ? ldg.map(function (d) { return d.full; }).join('; ') : 'No dignity by sign') +
       (luch === null ? '' : ' · Uchcha bala ' + n2(luch) + '/60') +
       (ldisp === lord ? ' · its own dispositor'
-        : ' · dispositor ' + ldisp + ' in ' + result.planets[ldisp].sign + ', house ' + result.planets[ldisp].house +
+        : ' · dispositor ' + ldisp + ' in ' + result.planets[ldisp].sign + ', H' + result.planets[ldisp].house +
           (ldres ? ', ' + Math.round(ldres.percent) + '%' : '') +
           (lrel ? ' (' + lrel.panchadha + ')' : '')),
       'The quality the lord brings back to the house. ' +
@@ -2506,7 +2618,7 @@
     if (lkt) lYogas5.push('Raja Yoga shape — kendra/trikona lord');
     if (lDhana) lYogas5.push('Dhana Yoga shape — wealth houses linked');
     add('5 · Lord’s other lordship',
-      (lOwned.length ? lord + ' also owns ' + list(lOwned.map(function (o) { return o.sign + ' = the ' + ord(o.house); }))
+      (lOwned.length ? lord + ' also owns ' + list(lOwned.map(function (o) { return o.sign + ' = ' + hn(o.house); }))
                     : lord + ' owns this house alone') +
       (lYogas5.length ? '. ' + list(lYogas5) : ''),
       lOwned.length
@@ -2523,7 +2635,7 @@
         ? 'The same planet also runs ' + list(lOwned.map(function (o) { return SHORT_NOUN[o.house]; })) + '.'
         : 'The owner works for this house alone.',
       lOwned.length
-        ? 'The owner also runs ' + list(lOwned.map(function (o) { return tag(HOUSE_KEYWORD[o.house], lord + ' owns the ' + ord(o.house)); })) + '.'
+        ? 'The owner also runs ' + list(lOwned.map(function (o) { return tag(HOUSE_KEYWORD[o.house], lord + ' owns ' + hn(o.house)); })) + '.'
         : 'The owner runs ' + tag('this house alone', lord + ' owns one sign') + '.');
 
     var exch = null;
@@ -2537,9 +2649,9 @@
     }
     if (exch) {
       add('5b · Emergent',
-        lord + ' and ' + exch.other + ' occupy each other’s signs — the ' + ord(exch.hA) +
-        ' and the ' + ord(exch.hB) + ' exchange lords. ' + exch.cls + ' Yoga (parivartana)',
-        'A parivartana between the ' + ord(exch.hA) + ' and the ' + ord(exch.hB) + ' — ' + exch.cls +
+        lord + ' and ' + exch.other + ' occupy each other’s signs — ' + hn(exch.hA) +
+        ' and ' + hn(exch.hB) + ' exchange lords. ' + exch.cls + ' Yoga (parivartana)',
+        'A parivartana between ' + hn(exch.hA) + ' and ' + hn(exch.hB) + ' — ' + exch.cls +
         ' yoga in Phaladeepika’s classification. Those two houses now behave as one system. ' +
         (exch.own
           ? 'This house is one of the two, so the pairing is direct.'
@@ -2548,8 +2660,8 @@
         ' Invisible at rung 3 alone and at rung 4 alone.',
         cap(SHORT_NOUN[exch.hA]) + ' and ' + SHORT_NOUN[exch.hB] + ' now work as one — ' +
         (exch.cls === 'Maha' ? 'a good sign.' : exch.cls === 'Dainya' ? 'a difficult one.' : 'a mixed one.'),
-        tag(HOUSE_KEYWORD[exch.hA], ord(exch.hA) + ' house') + ' and ' +
-        tag(HOUSE_KEYWORD[exch.hB], ord(exch.hB) + ' house') + ' become one — ' +
+        tag(HOUSE_KEYWORD[exch.hA], hn(exch.hA)) + ' and ' +
+        tag(HOUSE_KEYWORD[exch.hB], hn(exch.hB)) + ' become one — ' +
         tag(exch.cls === 'Maha' ? 'good' : exch.cls === 'Dainya' ? 'hard' : 'mixed', exch.cls + ' yoga') + '.');
     }
 
@@ -2558,13 +2670,13 @@
     add('6 · Karaka',
       list(kar.map(function (k) {
         var kp = result.planets[k], kr = sb && sb.results ? sb.results[k] : null;
-        return k + ' in ' + kp.sign + ', house ' + kp.house + (kr ? ', ' + Math.round(kr.percent) + '%, rank ' + kr.rank : '');
+        return k + ' in ' + kp.sign + ', H' + kp.house + (kr ? ', ' + Math.round(kr.percent) + '%, rank ' + kr.rank : '');
       })),
       'The natural significator — it speaks for this house’s matters in every chart, independent of who owns the sign. ' +
       kar.map(function (k) {
         var kp = result.planets[k], kr = sb && sb.results ? sb.results[k] : null;
         return k + ' is ' + (kr ? (kr.percent >= 100 ? 'above its minimum at ' + Math.round(kr.percent) + '%' : 'below its minimum at ' + Math.round(kr.percent) + '%') : 'not measurable here') +
-          ' and sits in the ' + ord(kp.house) +
+          ' and sits in ' + hn(kp.house) +
           (classesOf(kp.house).indexOf('dusthana') >= 0 ? ', a dusthana, which weakens what it can signify' : '');
       }).join('; ') + '. ' +
       'A house is judged by lord, occupants, karaka and aspects together — this is the third of those four.',
@@ -2602,8 +2714,8 @@
         onto.map(function (a) {
           var owns = H.housesOwnedBy(a.planet, ascSign)
             .sort(function (x, y) { return x.house - y.house; })
-            .map(function (o) { return ord(o.house); });
-          return a.planet + ' throws its ' + ord(a.aspect) + ' from the ' + ord(a.fromHouse) +
+            .map(function (o) { return hn(o.house); });
+          return a.planet + ' throws its ' + ord(a.aspect) + ' from ' + hn(a.fromHouse) +
             (owns.length ? ', bringing the ' + list(owns) + ' with it' : '');
         }).join('; ') + '.';
       var dust = onto.filter(function (a) {
@@ -2613,7 +2725,7 @@
         ' rules a dusthana, so part of what it brings here is debt, illness or upheaval.';
     }
     add('7 · Aspects on the house',
-      (onto.length ? 'Aspected by ' + list(onto.map(function (a) { return a.planet + ' (' + ord(a.aspect) + ', from house ' + a.fromHouse + ')'; }))
+      (onto.length ? 'Aspected by ' + list(onto.map(function (a) { return a.planet + ' (' + ord(a.aspect) + ', from H' + a.fromHouse + ')'; }))
                    : 'No whole-sign aspect') +
       '. The app computes graded drishti per planet, not per house, so this rung is whole-sign only',
       aInt,
@@ -2833,23 +2945,61 @@
       (nextAd ? ' Next window: ' + tag(H.fmtDate(nextAd.start), nextAd.maha + '–' + nextAd.antar) + '.' : ''));
     }
 
+    // ---- 12 · Bhavat Bhavam (house counted from itself) ----
+    var bbH = bhavatBhavamHouse(house), bbVerdict = null;
+    if (bbH === house) {
+      add('12 · Bhavat Bhavam',
+        'H1 counted from H1 is H1 — no separate house',
+        'The lagna is its own bhavat bhavam, so there is no second house to consult: the reading above already is the whole of it.',
+        'H1 stands on its own.',
+        'The ' + tag(HOUSE_KEYWORD[house], hn(house)) + ' is its own ' + tag('anchor', 'bhavat bhavam') + '.');
+    } else {
+      var bbR = bhavatBhavamReading(house, result, H, benefic, balaRankOf);
+      var bbSign = bbR.sign, bbLord = bbR.lord, bbLp = result.planets[bbLord], bbOcc = bbR.occ, bbMean = bbR.meaning,
+          bbDig = bbR.dig, bbLordPlace = bbR.place, bbOccVote = bbR.occVote, bbBalaRank = bbR.rank, bbScore = bbR.score;
+      bbVerdict = bbR.verdict;
+      var bbBala = balaAllMap ? balaAllMap[bbH] : null;
+      add('12 · Bhavat Bhavam',
+        'H' + bbH + ' (' + bbSign + ') — the ' + ord(house) + ' from ' + hn(house) + ' · lord ' + bbLord + ' ' + bbDig.text +
+        ', in H' + bbLp.house + (bbOcc.length ? ' · occupants ' + list(bbOcc) : ' · empty') +
+        (bbBala ? ' · Bhava Bala ' + n2(bbBala.rupa) + ' Rūpa, rank ' + bbBalaRank + ' of 12' : '') +
+        ' · reads ' + bbVerdict,
+        'Counting from this house as if it were a lagna, the ' + ord(house) + ' house from it is ' + hn(bbH) +
+        ' (' + bbSign + '). It stands for ' + bbMean.text + (bbMean.classic ? '' : ' (an extension of the principle, not a classical assignment)') +
+        '. A house is judged by its own state and by the house it points to: ' +
+        'the lord ' + bbLord + ' is ' + bbDig.text + ' and sits in H' + bbLp.house +
+        (bbLordPlace === 1 ? ', a kendra or trikona, which supports it' : bbLordPlace === -1 ? ', a dusthana, which costs it' : '') + '. ' +
+        (bbOcc.length ? 'It holds ' + list(bbOcc) + ', ' + (bbOccVote > 0 ? 'on balance helpful. ' : bbOccVote < 0 ? 'on balance hard. ' : 'helpful and hard in equal measure. ') : 'It is empty, so it rests on its lord. ') +
+        (bbBala ? 'Its measured Bhava Bala is ' + n2(bbBala.rupa) + ' Rūpa, ' + ord(bbBalaRank) + ' of the twelve. ' : '') +
+        'Tallied on the app’s convention (lord’s dignity, lord’s house, occupants, Bhava Bala rank; each −1 to +1) this reads ' +
+        bbVerdict + ' for H' + house + ' (score ' + signedVote(bbScore) + '). This is an interpretive layer, not a measured strength.',
+        (bbVerdict === 'supports' ? 'The house it points to is well placed, which backs this one.'
+          : bbVerdict === 'undermines' ? 'The house it points to is under strain, which weakens this one.'
+          : 'The house it points to neither helps nor hurts much.') +
+        ' (It stands for ' + bbMean.text + '.)',
+        'The ' + tag(HOUSE_KEYWORD[house], hn(house)) + ' leans on the ' + tag(HOUSE_KEYWORD[bbH], hn(bbH)) +
+        ', and that ' + tag(bbVerdict === 'supports' ? 'backs it' : bbVerdict === 'undermines' ? 'drags it' : 'stays level', 'score ' + signedVote(bbScore)) + '.');
+    }
+
     // ---- compounded ----
     var sum = [];
-    sum.push('House ' + house + ' in ' + sign + (occ.length ? ', holding ' + list(occ) : ', empty') +
-      ', with its lord ' + lord + ' in the ' + ord(lp.house) +
+    sum.push('H' + house + ' in ' + sign + (occ.length ? ', holding ' + list(occ) : ', empty') +
+      ', with its lord ' + lord + ' in ' + hn(lp.house) +
       (lkeys.indexOf('ex') >= 0 ? ' and exalted' : lkeys.indexOf('deb') >= 0 ? ' and debilitated' : '') + '.');
     if (exch) sum.push('The exchange between ' + lord + ' and ' + exch.other + ' is a ' + exch.cls +
-      ' Yoga — a parivartana — binding this house to the ' + ord(exch.hB) + '.');
+      ' Yoga — a parivartana — binding this house to ' + hn(exch.hB) + '.');
     sum.push('Its karaka ' + list(kar) + ' ' + (kar.length > 1 ? 'are' : 'is') + ' ' +
       list(kar.map(function (k) {
         var kr = sb && sb.results ? sb.results[k] : null;
-        return 'in the ' + ord(result.planets[k].house) + (kr ? ' at ' + Math.round(kr.percent) + '%' : '');
+        return 'in ' + hn(result.planets[k].house) + (kr ? ' at ' + Math.round(kr.percent) + '%' : '');
       })) + '.');
     sum.push(onto.length ? 'From outside it receives ' + list(onto.map(function (a) { return a.planet; })) + '.'
                          : 'Nothing aspects it from outside.');
     if (lres) sum.push(lres.percent >= 100
       ? 'The lord clears its minimum, so the house delivers rather than merely promises.'
       : 'The lord falls short of its minimum, so the house reads better on paper than it performs.');
+    if (bbVerdict) sum.push('Counted from itself (bhavat bhavam) it points to ' + hn(bbH) + ', which ' +
+      (bbVerdict === 'supports' ? 'backs it.' : bbVerdict === 'undermines' ? 'is under strain and weakens it.' : 'neither helps nor hurts it much.'));
     if (myBala && myBalaRank) sum.push('Its measured Bhava Bala is ' + n2(myBala.rupa) + ' Rūpa — the ' +
       ord(myBalaRank) + ' strongest of the twelve houses.');
 
@@ -2865,7 +3015,7 @@
       T.quiet = 'The house is empty and unaspected, so the entire reading rests on one planet. That is a thin evidential base — weight it accordingly.';
     }
     if (cls.indexOf('kendra') >= 0 && cls.indexOf('maraka sthana') >= 0) {
-      T.maraka = 'House ' + house + ' is both a kendra and a maraka sthana — the same field carries the structural benefit and the classical caution.';
+      T.maraka = 'H' + house + ' is both a kendra and a maraka sthana — the same field carries the structural benefit and the classical caution.';
     }
     if (myBala && myBalaRank && trio.length) {
       var shortAgentsT = trio.filter(function (t) { return t.pct < 100; });
@@ -2878,7 +3028,14 @@
       }
     }
 
-    var tensions = ['karako', 'lordDusthana', 'bhavatBhavam', 'aspectModel', 'quiet', 'maraka', 'balaDivergence']
+    if (bbVerdict === 'undermines' && lres && lres.percent >= 100) {
+      T.bhavatBhavamHouse = 'The lord of H' + house + ' clears its Shadbala minimum, yet the house it points to by bhavat bhavam (' + hn(bbH) +
+        ') is under strain — the house looks capable on its own and is undercut from the house it rests on.';
+    } else if (bbVerdict === 'supports' && lres && lres.percent < 100) {
+      T.bhavatBhavamHouse = 'The lord of H' + house + ' falls short of its Shadbala minimum, yet the house it points to by bhavat bhavam (' + hn(bbH) +
+        ') is well placed — the support from there partly offsets the weak lord.';
+    }
+    var tensions = ['karako', 'lordDusthana', 'bhavatBhavam', 'bhavatBhavamHouse', 'aspectModel', 'quiet', 'maraka', 'balaDivergence']
       .map(function (k) { return T[k]; }).filter(Boolean);
 
     var bsimp = [];
@@ -2900,7 +3057,7 @@
     }
 
     var bone = [];
-    bone.push('The ' + ord(house) + ' house' + (occ.length ? ', holding ' + list(occ) : ', empty'));
+    bone.push(hn(house) + (occ.length ? ', holding ' + list(occ) : ', empty'));
     bone.push('run by ' + lord + ' from ' + SHORT_NOUN[lp.house]);
     if (exch) bone.push('tied to ' + SHORT_NOUN[exch.hA === house ? exch.hB : exch.hA] + ' by an exchange');
     if (lkeys.indexOf('deb') >= 0) bone.push('with that owner weak by sign');
@@ -3014,7 +3171,7 @@
   }
   function signedVote(v) { return v > 0 ? '+' + v : v < 0 ? '−' + (-v) : '0'; }
   function layeredReading(name, result, sb, H) {
-    var fn = functionalNature(name, result, H);
+    var fn = functionalNature(name, result, H, sb && sb.context && sb.context.beneficMap);
     var res = sb && sb.results;
     var r = res && res[name];
     var src = r || (fn.via && res && res[fn.via]);
@@ -3053,7 +3210,7 @@
     return isNaturalBenefic(n, beneficMap) ? 'natural benefic, protective' : 'natural malefic, restricting';
   }
   function layerShort(L) {
-    return 'functional ' + L.nature + ', ' + L.tone + ' tone' + (L.ratio != null ? ', ' + n2(L.ratio) + '× Shadbala' : '');
+    return 'functional ' + (L.fn.flags.indexOf('weakened') >= 0 ? 'weakened benefic (malefic)' : L.nature) + ', ' + L.tone + ' tone' + (L.ratio != null ? ', ' + n2(L.ratio) + '× Shadbala' : '');
   }
 
   // ---- Layer 4: a dasha lord's reading ----
@@ -3073,7 +3230,7 @@
     return {
       name: name, L: L, house: p.house, sign: p.sign, activates: act,
       layers: layerShort(L) + (L.fn.flags.length ? ' (' + L.fn.flags.join(', ') + ')' : ''),
-      activatesText: act.map(function (h) { return ord(h) + ' (' + houseGist(h) + ')'; }).join('; '),
+      activatesText: act.map(function (h) { return hn(h) + ' (' + houseGist(h) + ')'; }).join('; '),
       reading: L.reading
     };
   }
@@ -3177,8 +3334,8 @@
     // 1. Yogakaraka verse (Yoga Karakas chapter) — a standing role, like lordship.
     var yk = nodeYogakaraka(node, result, H);
     if (yk) {
-      out.push({ t: 'it is a yogakaraka (BPHS, Yoga Karakas): in the ' + ord(yk.house) + ', a ' + yk.placement +
-        ', linked by ' + yk.association + ' with ' + yk.lord + ', lord of the ' + ord(yk.lordOf) + ', a ' + yk.lordOfKind,
+      out.push({ t: 'it is a yogakaraka (BPHS, Yoga Karakas): in ' + hn(yk.house) + ', a ' + yk.placement +
+        ', linked by ' + yk.association + ' with ' + yk.lord + ', lord of ' + hn(yk.lordOf) + ', a ' + yk.lordOfKind,
         w: FW_HEAVY, dasha: false });
     }
 
@@ -3198,7 +3355,7 @@
     // 3. Rahu in an upachaya house (BPHS Ch. 55 v.3). The 3rd, 6th and 11th are
     // already credited by the malefic-in-Upachaya placement rule; the 10th is not.
     if (node === 'Rahu' && p.house === 10) {
-      out.push({ t: 'Rahu in the 10th, an Upachaya house, gives favourable results (BPHS Ch. 55 v.3)', w: FW_LIGHT, dasha: false });
+      out.push({ t: 'Rahu in H10, an Upachaya house, gives favourable results (BPHS Ch. 55 v.3)', w: FW_LIGHT, dasha: false });
     }
 
     // 4. Dasha results (BPHS Ch. 57 v.16 for Ketu; Ch. 59 v.45 and Ch. 55 for
@@ -3234,6 +3391,35 @@
     chesta: { Sun: 50, Moon: 30, Mars: 40, Mercury: 50, Jupiter: 50, Venus: 30, Saturn: 40 },
     ayana: { Sun: 30, Moon: 40, Mars: 20, Mercury: 30, Jupiter: 30, Venus: 40, Saturn: 20 }
   };
+  // Argala (BPHS Ch. 31): planets in the 2nd, 4th and 11th from a planet lock
+  // in support of it (the 5th is a secondary argala); planets in the 12th,
+  // 10th and 3rd (and the 9th for the 5th) obstruct them, house for house
+  // (virodha argala). An argala is blocked when its obstructors are as many
+  // as, or more than, the planets giving it. Counted by sign, nodes included.
+  var ARGALA_PAIRS = [{ h: 2, v: 12 }, { h: 4, v: 10 }, { h: 11, v: 3 }, { h: 5, v: 9, secondary: true }];
+  function argalaOf(name, result) {
+    var sign = result.planets[name].signIndex;
+    function at(d) {
+      return Object.keys(result.planets).filter(function (q) {
+        return q !== name && ((result.planets[q].signIndex - sign + 12) % 12) + 1 === d;
+      });
+    }
+    var held = [], blocked = [];
+    ARGALA_PAIRS.forEach(function (pr) {
+      var sup = at(pr.h), obs = at(pr.v);
+      if (!sup.length) return;
+      var row = { house: pr.h, planets: sup, obstructHouse: pr.v, obstructors: obs, secondary: !!pr.secondary };
+      (obs.length >= sup.length ? blocked : held).push(row);
+    });
+    return { held: held, blocked: blocked };
+  }
+  // The avastha states in plain English, for the planet card.
+  var AVASTHA_WORD = {
+    Jagrat: 'awake', Swapna: 'dreaming', Sushupti: 'asleep',
+    Bala: 'infant', Kumara: 'youth', Yuva: 'adult', Vriddha: 'old', Mrita: 'dead',
+    Dipta: 'radiant', Swastha: 'at ease', Pramudita: 'delighted', Shanta: 'calm',
+    Dina: 'humbled', Duhkhita: 'distressed', Khala: 'wicked', Vikala: 'crippled', Kopa: 'angry'
+  };
   function balaFramework(entry, result, sb, H, opts) {
     if (!sb || !sb.results || !sb.context) return null;
     var activeRole = {};
@@ -3253,7 +3439,7 @@
     }
     function norm(x) { return ((x % 360) + 360) % 360; }
     function classText(h) { return classesOf(h).map(function (c) { return CLASS_LABEL[c]; }).join(', '); }
-    function houseText(h) { return 'house ' + h + ' (' + classText(h) + ')'; }
+    function houseText(h) { return 'H' + h + ' (' + classText(h) + ')'; }
     function relOf(a, b) { return rels[a] && rels[a][b] ? rels[a][b] : null; }
     function dignityText(name) {
       var p = result.planets[name];
@@ -3276,7 +3462,7 @@
     function lordshipText(name) {
       var owned = H.housesOwnedBy(name, ascSign);
       if (!owned.length) return 'rules no house';
-      return 'rules ' + list(owned.map(function (o) { return 'house ' + o.house + ' (' + o.sign + ': ' + classText(o.house) + ')'; }));
+      return 'rules ' + list(owned.map(function (o) { return 'H' + o.house + ' (' + o.sign + ': ' + classText(o.house) + ')'; }));
     }
     function cotenantsOf(name) {
       var s = result.planets[name].signIndex;
@@ -3354,7 +3540,7 @@
       return pr ? n + ' ' + n2(pr.rupa / pr.required) + '× its requirement, rank ' + pr.rank + ' of 7' : n + ' has no Shadbala (node)';
     }
     function identity(n) {
-      return n + ' (' + KARAKA[n] + '), which ' + lordshipText(n) + ', from house ' + result.planets[n].house;
+      return n + ' (' + KARAKA[n] + '), which ' + lordshipText(n) + ', from H' + result.planets[n].house;
     }
     function tenantsOf(signIdx, except) {
       return H.PLANET_ORDER.filter(function (n) { return n !== except && result.planets[n].signIndex === signIdx; });
@@ -3409,7 +3595,7 @@
             ten.map(function (t) { return ' ' + planetWeight(t) + '.'; }).join(''),
           'No. Shadbala does not see lordship' + (ten.some(function (t) { return NODES[t]; }) ? ', and the nodes have no Shadbala.' : '.')
         ]);
-        inShort.push('the ' + ord(o.house) + (ten.length ? ' (with ' + list(ten) + ')' : sIdx === p.signIndex ? '' : ' (empty)'));
+        inShort.push(hn(o.house) + (ten.length ? ' (with ' + list(ten) + ')' : sIdx === p.signIndex ? '' : ' (empty)'));
       });
       if (!owned.length) inRows.push(['Houses it rules', 'None.', '—', '—']);
       inRows.push([
@@ -3419,7 +3605,7 @@
         r ? 'Partly. Kendradi (' + Math.round(r.sthanaDetail.kendradi) + ') and Dig (' + n2(r.dig) + ') score the position, not the house’s meaning or strength.'
           : 'No Shadbala.'
       ]);
-      if (owned.every(function (o) { return o.house !== p.house; })) inShort.push('the ' + ord(p.house) + ' it sits in');
+      if (owned.every(function (o) { return o.house !== p.house; })) inShort.push(hn(p.house) + ' it sits in');
       var cot = tenantsOf(p.signIndex, name);
       cot.forEach(function (n) {
         var a = relOf(name, n), b2 = relOf(n, name);
@@ -3575,7 +3761,7 @@
             return ' ' + o + ' ' + n2(S.sphutaDrishti(result.planets[o].longitude - p.longitude, name)) + '.';
           }).join('');
         outRows.push([
-          cap(ord(dist)) + ' aspect: house ' + tHouse,
+          cap(ord(dist)) + ' aspect: H' + tHouse,
           E2.SIGNS[tSign] + ' (' + classText(tHouse) + '): ' + HOUSE_TEXT[tHouse] + '. ' +
             (occ.length ? 'Lands on ' + list(occ.map(function (o) { return o + ' (' + KARAKA[o] + ')'; })) + '.' : 'No planet there.'),
           contact,
@@ -3586,8 +3772,8 @@
       owned.forEach(function (o) {
         if (o.house === p.house) return;
         outRows.push([
-          'As lord: house ' + o.house,
-          'Its whole condition (everything above) reaches the ' + ord(o.house) + ', which it rules: ' + HOUSE_TEXT[o.house] + '.',
+          'As lord: H' + o.house,
+          'Its whole condition (everything above) reaches ' + hn(o.house) + ', which it rules: ' + HOUSE_TEXT[o.house] + '.',
           r ? 'Bhavadhipati Bala ' + n2(r.total) + '.' : 'Through its dispositor ' + lord + '.',
           houseStrength(o.house) + '.'
         ]);
@@ -3598,7 +3784,7 @@
         : dg.indexOf('lord') >= 0 ? 'in its own sign' : 'placed';
       var summary = name + ' takes in ' + list(inShort) + '. It filters them through being ' + dWord + ' in ' + p.sign +
         (r ? ', at ' + n2(pRatio) + '× strength' : '') + (ik ? ', with Ishta ' + n1(ik.ishta) + ' against Kashta ' + n1(ik.kashta) : '') +
-        (outShort.length ? ', and delivers by aspect to house' + (outShort.length > 1 ? 's ' : ' ') + list(outShort) : '') + '.';
+        (outShort.length ? ', and delivers by aspect to ' + list(outShort.map(hn)) : '') + '.';
       return {
         kind: 'carries',
         heading: name + ': what it carries',
@@ -3692,7 +3878,7 @@
         var unscored = classesOf(p.house).filter(function (c) { return c !== 'kendra' && c !== 'upachaya'; }).map(function (c) { return CLASS_LABEL[c]; });
         sthana.push({
           dim: 'Own placement: Trikona / Dusthana / Kendra / Maraka',
-          cond: 'House ' + p.house + ': ' + classText(p.house) + '.' + (unscored.length ? ' Its ' + list(unscored) + ' status is not scored.' : ''),
+          cond: 'H' + p.house + ': ' + classText(p.house) + '.' + (unscored.length ? ' Its ' + list(unscored) + ' status is not scored.' : ''),
           calc: kTier + ' = ' + sd.kendradi + ' (Kendra 60, Panaphara 30, Apoklima 15)',
           value: n2(sd.kendradi), comp: 'Kendradi Bala'
         });
@@ -3712,7 +3898,7 @@
           : (name === 'Moon' || name === 'Venus') ? mc : asc;
         var digRows = [{
           dim: 'Own placement (house) and directional strength',
-          cond: 'In house ' + p.house + '. ' + name + ' has full directional strength in the ' + ord(DIG_HOUSE[name]) +
+          cond: 'In H' + p.house + '. ' + name + ' has full directional strength in ' + hn(DIG_HOUSE[name]) +
             '; it is ' + n1(180 - arc(p.longitude, weak)) + '° from that peak point.',
           calc: 'Arc from the weakest point (' + fl(weak) + ') = ' + n2(arc(p.longitude, weak)) + '°; ÷ 3',
           value: n2(r.dig), comp: 'Dig Bala'
@@ -3849,7 +4035,7 @@
         cond: name + ' ' + lordshipText(name) + '.',
         note: 'Shadbala does not consider which houses a planet rules.' });
       gaps.push({ dim: 'Own placement: Trikona / Dusthana / Maraka',
-        cond: 'House ' + p.house + ': ' + classText(p.house) + '.',
+        cond: 'H' + p.house + ': ' + classText(p.house) + '.',
         note: 'Kendradi Bala only separates Kendra, Panaphara and Apoklima.' });
       gaps.push({ dim: 'Dispositor’s net state',
         cond: lord === name ? name + ' is in its own sign, so it is its own dispositor.' : cap(stateOf(lord)) + '; ' + lordshipText(lord) + '.',
@@ -3896,18 +4082,14 @@
         note: 'Drik Bala uses only natural benefic or malefic status and the angle. Rahu and Ketu are left out of it.' });
       gaps.push({ dim: 'Nakshatra and its lord',
         cond: p.nakshatra + (p.pada ? ' pada ' + p.pada : '') + '; lord ' + p.nakshatraLord +
-          (p.nakshatraLord !== name ? ' (' + stateOf(p.nakshatraLord) + ')' : ' (itself)') + '.',
+          (p.nakshatraLord !== name ? ' (' + stateOf(p.nakshatraLord) + '; functional ' + layeredReading(p.nakshatraLord, result, sb, H).nature + ')' : ' (itself)') + '.',
         note: 'Not scored.' });
       // ---- Planet narrative: the layered reading ----
       var pRole = activeRole[name] || null;
       var PL = layeredReading(name, result, sb, H);
       // Layer 1 — what it brings
-      var pWhat = ['Functional ' + PL.nature + ': ' + PL.fn.rule + '.'];
-      if (PL.fn.houses.length) pWhat.push('Rules the ' + list(PL.fn.houses.map(ord)) + ' house' + (PL.fn.houses.length > 1 ? 's' : '') + ': ' +
-        list(PL.fn.houses.map(function (h) { return HOUSE_TEXT[h]; })) + '.');
-      if (PL.fn.flags.indexOf('yogakaraka') >= 0) pWhat.push('Yogakaraka for this lagna.');
-      if (PL.fn.flags.indexOf('maraka') >= 0) pWhat.push('Maraka: rules the 2nd or 7th.');
-      if (PL.fn.flags.indexOf('badhaka') >= 0) pWhat.push('Badhaka: rules the obstructing house for this lagna.');
+      var pWhat = PL.fn.layers.map(function (ly) { return ly.title + ': ' + ly.text; });
+      if (PL.fn.houses.length) pWhat.push('Houses it rules: ' + list(PL.fn.houses.map(function (h) { return hn(h) + ' (' + HOUSE_TEXT[h] + ')'; })) + '.');
       // Layer 2 condition notes: facts about its state, listed, not scored.
       var pCond = ['Dignity: ' + PL.dignity.text + ': ' + signedVote(PL.dignity.v) + '.'];
       var pPlace = [];
@@ -3916,14 +4098,14 @@
       if (DUSTHANA.indexOf(p.house) >= 0) pPlace.push('Dusthana');
       if (UPACHAYA.indexOf(p.house) >= 0) pPlace.push('Upachaya');
       if (MARAKA.indexOf(p.house) >= 0) pPlace.push('Maraka house');
-      pCond.push('Placement: the ' + ord(p.house) + (pPlace.length ? ' — ' + pPlace.join(', ') : '') + '.');
+      pCond.push('Placement: ' + hn(p.house) + (pPlace.length ? ' — ' + pPlace.join(', ') : '') + '.');
       var pMalefic = !isNaturalBenefic(name, beneficMap);
-      if (pMalefic && UPACHAYA.indexOf(p.house) >= 0) pCond.push('A natural malefic in the ' + ord(p.house) + ', an Upachaya house: its results turn favourable.');
-      else if (name === 'Saturn' && p.house === 8) pCond.push('Saturn in the 8th supports longevity.');
-      else if (name === 'Ketu' && p.house === 12) pCond.push('Ketu in the 12th supports liberation (spiritual, not material).');
+      if (pMalefic && UPACHAYA.indexOf(p.house) >= 0) pCond.push('A natural malefic in ' + hn(p.house) + ', an Upachaya house: its results turn favourable.');
+      else if (name === 'Saturn' && p.house === 8) pCond.push('Saturn in H8 supports longevity.');
+      else if (name === 'Ketu' && p.house === 12) pCond.push('Ketu in H12 supports liberation (spiritual, not material).');
       viparitaRajaYogas(result, H).forEach(function (y) {
         if (y.lord !== name) return;
-        pCond.push(y.name + ' (Viparita Raja Yoga): as lord of the ' + ord(y.dusthanaOwned) + ' in the ' + ord(y.lordHouse) +
+        pCond.push(y.name + ' (Viparita Raja Yoga): as lord of ' + hn(y.dusthanaOwned) + ' in ' + hn(y.lordHouse) +
           ', it cancels its own harm — ' + (pRole ? 'active in this period' : 'fruits in ' + name + '’s dasha') + '.');
       });
       if (NODES[name]) {
@@ -3942,7 +4124,19 @@
       }
       if (p.vargottama) pCond.push('Vargottama.');
       if (p.retrograde && !NODES[name]) pCond.push('Retrograde.');
-      if (p.baladiAvastha) pCond.push(p.baladiAvastha + ' avastha.');
+      // Avasthas: how ready it is to act. Listed, not scored.
+      var avLines = [];
+      if (p.baladiAvastha) avLines.push('Baladi ' + p.baladiAvastha + ' (' + (AVASTHA_WORD[p.baladiAvastha] || '') + '): ' +
+        (AV5_SHARE[p.baladiAvastha] ? 'gives ' + AV5_SHARE[p.baladiAvastha] : 'colours how readily it gives results'));
+      if (!NODES[name]) {
+        var avJ = S.jagratAvastha(name, p.signIndex, p.degree, rels);
+        avLines.push('Jagradadi ' + avJ + ' (' + (AVASTHA_WORD[avJ] || '') + ')');
+        var avD = S.deeptadiAvastha(name, p.signIndex, result.planets, rels, beneficMap);
+        if (avD) avLines.push('Deeptadi ' + avD + ' (' + (AVASTHA_WORD[avD] || '') + ')');
+      }
+      var avS = S.shayanadiAvastha ? S.shayanadiAvastha(name, p.longitude, ctx) : null;
+      if (avS) avLines.push('Shayanadi ' + avS);
+      if (avLines.length) pCond.push('Avasthas (readiness to act, not scored): ' + avLines.join('; ') + '.');
       if (p.combustion && p.combustion.combust) pCond.push('Combust.');
       // Layer 3 — association: whose influence it carries
       var pAssoc = [];
@@ -3952,9 +4146,30 @@
           layerShort(layeredReading(a.planet, result, sb, H)) + '.');
       });
       if (lord !== name) {
-        pAssoc.push('Dispositor ' + lord + ' in the ' + ord(result.planets[lord].house) + ' (' + layerShort(layeredReading(lord, result, sb, H)) + ').');
+        pAssoc.push('Dispositor ' + lord + ' in ' + hn(result.planets[lord].house) + ' (' + layerShort(layeredReading(lord, result, sb, H)) + ').');
       } else pAssoc.push('In its own sign: its own dispositor.');
       if (!cot.length && !asp.length) pAssoc.unshift('No co-tenants and no aspects on it.');
+      // Nakshatra lord: the inner motive, read by its own functional nature.
+      if (p.nakshatraLord && p.nakshatraLord !== name) {
+        var nkL = layeredReading(p.nakshatraLord, result, sb, H);
+        var nkLine = 'Nakshatra ' + p.nakshatra + ', lord ' + p.nakshatraLord + ' (' + layerShort(nkL) + ').';
+        if (nkL.nature === 'malefic' && PL.nature === 'benefic') nkLine += ' A benefic here carries the tension of a malefic nakshatra lord, even if it is dignified.';
+        else if (nkL.nature === 'benefic' && PL.nature === 'malefic') nkLine += ' The benefic nakshatra lord softens a malefic planet’s motive.';
+        pAssoc.push(nkLine);
+      } else if (p.nakshatraLord) pAssoc.push('Nakshatra ' + p.nakshatra + ', ruled by itself.');
+      // Argala: support or obstruction from the chart around it.
+      var pArg = argalaOf(name, result);
+      function argText(rows, withBlock) {
+        return rows.map(function (rw) {
+          return list(rw.planets) + ' in the ' + ord(rw.house) + (rw.secondary ? ' (secondary)' : '') +
+            (withBlock ? ', obstructed by ' + list(rw.obstructors) + ' in the ' + ord(rw.obstructHouse) : '');
+        }).join('; ');
+      }
+      if (!pArg.held.length && !pArg.blocked.length) pAssoc.push('Argala: none; no planet in its 2nd, 4th, 5th or 11th.');
+      else {
+        if (pArg.held.length) pAssoc.push('Argala (support locked in): ' + argText(pArg.held) + '.');
+        if (pArg.blocked.length) pAssoc.push('Argala blocked (virodha): ' + argText(pArg.blocked, true) + '.');
+      }
       // Layer 4 — dasha
       var pDasha = [!periodLabel ? 'No dasha period is in view.'
         : pRole ? 'Period in view: ' + periodLabel + '. ' + name + ' is its ' + pRole + ' lord, so this reading is live now.'
@@ -4004,7 +4219,8 @@
         : name + ' has no Shadbala; its tone comes from its dispositor.', layerToneText(PL)];
       pGroups.forEach(function (g) { pHow = pHow.concat(g); });
       narr.push({ kind: 'narrative', subject: 'planet', heading: name + ': layered reading',
-        layer: { nature: PL.nature, tone: PL.tone, word: 'Functional ' + PL.nature, toneWord: PL.tone + ' tone',
+        layer: { nature: PL.nature, tone: PL.tone, word: 'Functional ' + (PL.fn.flags.indexOf('weakened') >= 0 ? 'weakened benefic' : PL.nature),
+          label: PL.fn.flags.indexOf('weakened') >= 0 ? 'Weakened benefic' : null, toneWord: PL.tone + ' tone',
           why: PL.fn.short + (PL.fn.houses.length ? ' · H' + PL.fn.houses.join(', H') : ''),
           natural: isNaturalBenefic(name, beneficMap) ? 'benefic' : 'malefic',
           flags: PL.fn.flags.map(function (fl) {
@@ -4013,6 +4229,8 @@
               var mod = result.ascendant.signIndex % 3;
               return { text: 'Badhaka H' + (mod === 0 ? 11 : mod === 1 ? 9 : 7) + ' (' + ['movable', 'fixed', 'dual'][mod] + ' asc.)', good: false };
             }
+            if (fl === 'mild') return { text: 'Mild', good: false };
+            if (fl === 'weakened') return { text: 'Kendradhipati dosha', good: false };
             return { text: 'Yogakaraka', good: true };
           }) },
         reading: PL.reading, ishta: PL.ik ? { text: 'Ishta ' + n1(PL.ik.ishta) + ' / Kashta ' + n1(PL.ik.kashta), tone: PL.tone } : null,
@@ -4034,7 +4252,7 @@
     var signIdx = bb.sign, hLord = bb.lord, lordP = result.planets[hLord], lr = sb.results[hLord];
     var occupants = H.PLANET_ORDER.filter(function (n) { return result.planets[n].signIndex === signIdx; });
     var ranked = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].sort(function (a, b) { return bhavaAll[b].total - bhavaAll[a].total; });
-    var hTitle = 'House ' + house + ' (' + E2.SIGNS[signIdx] + ')';
+    var hTitle = 'H' + house + ' (' + E2.SIGNS[signIdx] + ')';
 
     var adhi = [];
     adhi.push({ dim: 'House lord’s overall strength',
@@ -4061,9 +4279,9 @@
 
     var digH = [{ dim: 'Nature of the sign on the cusp',
       cond: bb.cusp === null ? 'No cusp degree available.'
-        : 'Cusp at ' + fl(bb.cusp) + ', a ' + BHAVA_TYPE_NAME[bb.signType] + ' sign: weakest at the ' + ord(bb.weakHouse) +
-          ' cusp, strongest at the ' + ord(((bb.weakHouse + 5) % 12) + 1) + '.',
-      calc: bb.cusp === null ? '' : 'Arc from the ' + ord(bb.weakHouse) + ' cusp (' + fl(bb.weakCusp) + ') = ' + n2(arc(bb.cusp, bb.weakCusp)) + '°; ÷ 3',
+        : 'Cusp at ' + fl(bb.cusp) + ', a ' + BHAVA_TYPE_NAME[bb.signType] + ' sign: weakest at ' + hn(bb.weakHouse) +
+          ' cusp, strongest at ' + hn(((bb.weakHouse + 5) % 12) + 1) + '.',
+      calc: bb.cusp === null ? '' : 'Arc from ' + hn(bb.weakHouse) + ' cusp (' + fl(bb.weakCusp) + ') = ' + n2(arc(bb.cusp, bb.weakCusp)) + '°; ÷ 3',
       value: n2(bb.dig), comp: 'Bhava Digbala' }];
 
     var dri = [];
@@ -4103,7 +4321,7 @@
     // ---- House factors not covered ----
     var hg = [];
     hg.push({ dim: 'Lord’s placement counted from its own house',
-      cond: hLord + ' is in the ' + ord(fromHouse) + ' from house ' + house + (DUSTHANA.indexOf(fromHouse) >= 0 ? ', a difficult position (6th, 8th or 12th from its house).' : '.'),
+      cond: hLord + ' is in the ' + ord(fromHouse) + ' from H' + house + (DUSTHANA.indexOf(fromHouse) >= 0 ? ', a difficult position (6th, 8th or 12th from its house).' : '.'),
       note: 'Bhava Bala counts the lord’s placement from the lagna only.' });
     hg.push({ dim: 'Functional nature of the lord',
       cond: hLord + ' ' + lordshipText(hLord) + '.',
@@ -4124,7 +4342,7 @@
       if (result.planets[n].signIndex === signIdx) nodeBits.push(n + ' occupies the house');
     });
     var hAsp = H.aspectsOntoSign(signIdx, result).filter(function (a) { return occupants.indexOf(a.planet) < 0; });
-    hAsp.forEach(function (a) { if (NODES[a.planet]) nodeBits.push(a.planet + ' aspects it from house ' + a.fromHouse); });
+    hAsp.forEach(function (a) { if (NODES[a.planet]) nodeBits.push(a.planet + ' aspects it from H' + a.fromHouse); });
     hg.push({ dim: 'Rahu and Ketu', cond: nodeBits.length ? cap(list(nodeBits)) + '.' : 'Neither node occupies or aspects the house.',
       note: 'The nodes are excluded from Bhava Bala.' });
     hg.push({ dim: 'Net state of the planets aspecting the house',
@@ -4142,12 +4360,18 @@
       : (allTone(before, false) && allTone(after, false)) ? 'Papa Kartari: malefics on both sides (' + list(before) + ' behind, ' + list(after) + ' ahead).'
       : 'Mixed: ' + list(before) + ' behind, ' + list(after) + ' ahead.';
     hg.push({ dim: 'House hemmed in by benefics or malefics (Kartari)', cond: kartari, note: 'Not scored.' });
-    var bbHouse = ((2 * (house - 1)) % 12) + 1;
+    var bbHouse = bhavatBhavamHouse(house);
     if (bbHouse !== house) {
-      var bbLord = E2.SIGN_LORDS[(ascSign + bbHouse - 1) % 12];
+      var bbRankOf = {};
+      ranked.forEach(function (hh, idx) { bbRankOf[hh] = idx + 1; });
+      var bbR = bhavatBhavamReading(house, result, H, beneficMap, bbRankOf);
       hg.push({ dim: 'The house counted from itself (Bhavat Bhavam)',
-        cond: 'House ' + bbHouse + ' is the ' + ord(house) + ' from the ' + ord(house) + '. Its lord: ' + stateOf(bbLord) + '.',
-        note: 'Not scored.' });
+        cond: 'H' + bbHouse + ' (' + bbR.sign + ') is the ' + ord(house) + ' from ' + hn(house) +
+          ', standing for ' + bbR.meaning.text + (bbR.meaning.classic ? '' : ' (an extension of the principle, not a classical assignment)') +
+          '. Its lord: ' + stateOf(bbR.lord) + ', placed in H' + bbR.lordHouse + '. ' +
+          (bbR.occ.length ? 'Occupied by ' + list(bbR.occ) + '. ' : 'Empty. ') +
+          'Bhava Bala rank ' + bbR.rank + ' of 12. Reads ' + bbR.verdict + ' for H' + house + ' (score ' + signedVote(bbR.score) + ').',
+        note: 'The verdict adds four votes (lord’s dignity, lord’s house, occupants, Bhava Bala rank, each −1 to +1; ±2 or more decides). It is an app convention, not scored in Bhava Bala.' });
     }
     hg.push({ dim: 'The house counted from the Moon',
       cond: E2.SIGNS[signIdx] + ' is the ' + ord(((signIdx - result.planets.Moon.signIndex + 12) % 12) + 1) + ' sign from the Moon.',
@@ -4160,7 +4384,7 @@
     // ---- House narrative: read through its lord ----
     var HL = layeredReading(hLord, result, sb, H);
     var hLordLines = [hLord + ': ' + layerShort(HL) + '.', HL.fn.rule.charAt(0).toUpperCase() + HL.fn.rule.slice(1) + '.', HL.reading,
-      'Placed in the ' + ord(lordP.house) + ' house, the ' + ord(fromHouse) + ' from this house' +
+      'Placed in ' + hn(lordP.house) + ', the ' + ord(fromHouse) + ' from this house' +
         (DUSTHANA.indexOf(fromHouse) >= 0 ? ', a difficult position from it.' : '.')];
     var hLd = H.dignityOf(hLord, lordP).map(function (d) { return d.k; });
     if (hLd.indexOf('deb') >= 0) hLordLines.push(hLord + ' is debilitated.');
@@ -4174,7 +4398,7 @@
         (DIG_HOUSE[n] === house ? ', full directional strength here' : '') + '.';
     }) : ['Empty: the house reads through its lord.'];
     var hAlso = [];
-    kar.forEach(function (k) { hAlso.push('Karaka ' + k + ' ' + (result.planets[k].signIndex === signIdx ? 'sits in the house.' : 'is in the ' + ord(result.planets[k].house) + '.')); });
+    kar.forEach(function (k) { hAlso.push('Karaka ' + k + ' ' + (result.planets[k].signIndex === signIdx ? 'sits in the house.' : 'is in ' + hn(result.planets[k].house) + '.')); });
     hAlso.push(kartari);
     nodeBits.forEach(function (b) { hAlso.push(cap(b) + '.'); });
     var hRank = ranked.indexOf(house) + 1;
@@ -4203,6 +4427,18 @@
         { n: 'Day-Night (Raman)', v: bb.dayNight, max: 15 }
       ]
     };
+    // Bhavat Bhavam: the house counted from itself, read as support for this one.
+    var hBB = [];
+    if (bbHouse === house) {
+      hBB.push(hn(house) + ' is its own bhavat bhavam — no separate house to consult.');
+    } else {
+      hBB.push('H' + bbHouse + ' (' + bbR.sign + ') is the ' + ord(house) + ' from ' + hn(house) +
+        ', standing for ' + bbR.meaning.text + (bbR.meaning.classic ? '' : ' (an extension of the principle, not a classical assignment)') + '.');
+      hBB.push('Its lord: ' + stateOf(bbR.lord) + ', placed in H' + bbR.lordHouse + '.');
+      hBB.push(bbR.occ.length ? 'Occupied by ' + list(bbR.occ) + '.' : 'Empty.');
+      hBB.push('Bhava Bala rank ' + bbR.rank + ' of 12.');
+      hBB.push('Reads ' + bbR.verdict + ' for H' + house + ' (score ' + signedVote(bbR.score) + '). An app convention, not a measured strength.');
+    }
     narr.push({ kind: 'narrative', subject: 'house', heading: hTitle + ': through its lord',
       layer: { nature: HL.nature, tone: HL.tone, word: 'Lord ' + hLord + ' · ' + HL.nature, toneWord: HL.tone + ' tone' },
       reading: '', total: bb.total, tree: hTree,
@@ -4210,6 +4446,7 @@
         { title: 'Its lord', lines: hLordLines },
         { title: 'Its tenants', lines: hTen },
         { title: 'Also on the house', lines: hAlso },
+        { title: 'Bhavat Bhavam — the house from itself', lines: hBB },
         { title: 'Bhava Bala', lines: [Math.round(bb.total) + ' Virupas, rank ' + hRank + ' of 12 (' + n2(hRatio) + '× this app’s benchmark).'], tree: true }
       ] });
 
@@ -4219,7 +4456,7 @@
   }
 
   return {
-    grahaChain: grahaChain, bhavaChain: bhavaChain,
+    grahaChain: grahaChain, bhavaChain: bhavaChain, bhavatBhavamHouse: bhavatBhavamHouse,
     HOUSE_TEXT: HOUSE_TEXT, KARAKA: KARAKA, KARAKA_OF_HOUSE: KARAKA_OF_HOUSE, SB_MIN: SB_MIN, HOUSE_DIG_MID: FW_HOUSE_DIG_MID,
     KALA_PURUSHA_HOUSE: KALA_PURUSHA_HOUSE, KALA_PURUSHA_PLANET: KALA_PURUSHA_PLANET,
     SIGN_TRAITS: SIGN_TRAITS, cotenantYogas: cotenantYogas, planetYogas: planetYogas,
@@ -4232,7 +4469,7 @@
     // the one entry point a UI layer needs; the rest are exported too so a
     // caller that only wants one slice (e.g. just the VRY list for the
     // Strength tab) isn't forced to run the whole chart-wide computation.
-    functionalRoleOf: functionalRoleOf,
+    functionalRoleOf: functionalRoleOf, argalaOf: argalaOf,
     functionalNature: functionalNature, layeredReading: layeredReading,
     periodLordReading: periodLordReading, periodPairRelation: periodPairRelation,
     viparitaRajaYogas: viparitaRajaYogas,

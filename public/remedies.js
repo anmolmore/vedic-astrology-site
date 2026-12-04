@@ -69,7 +69,7 @@
     if (keys.indexOf('deb') >= 0) add('Debilitated', 3);
     if (p.combustion && p.combustion.combust) add('Combust', 2);
     if (p.baladiAvastha === 'Mrita') add('Baladi Mrita', 1);
-    if (DUSTHANA.indexOf(p.house) >= 0) add('In the ' + p.house + 'th', 1);
+    if (DUSTHANA.indexOf(p.house) >= 0) add('In H' + p.house, 1);
     if (keys.indexOf('deb') >= 0 && ctx.Interpret.neechaBhangaFor(name, ctx.result, ctx.H)) add('Neecha Bhanga', -1);
     return { name: name, score: score, reasons: reasons, lowestRatio: lowestRatio };
   }
