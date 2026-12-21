@@ -7854,6 +7854,27 @@
     });
   }
 
+  // A newly generated chart starts with the Dispositor, Aspects, Karaka and
+  // Dasha & House activation overlays off, whatever was ticked on the last one.
+  function resetOverlayToggles() {
+    networkShowDisp = networkShowAsp = networkShowKaraka = false;
+    networkEnabled = false;
+    networkShowIn = networkShowOut = false;
+    networkSelectedSigns = {}; networkFocusPlanet = null;
+    dashaActivationEnabled = false;
+    prefSet(NETWORK_DISP_KEY, '0'); prefSet(NETWORK_ASP_KEY, '0'); prefSet(NETWORK_KARAKA_KEY, '0');
+    prefSet(DASHA_ACTIVATION_VIEW_KEY, '0');
+    ['networkToggle', 'networkAspToggle', 'networkKarakaToggle', 'networkInToggle', 'networkOutToggle', 'dashaActivationToggle']
+      .forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.checked = false;
+      });
+    ['networkInToggle', 'networkOutToggle'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.disabled = true;
+    });
+  }
+
   function initDashaActivationToggle() {
     var box = document.getElementById('dashaActivationToggle');
     if (!box || box.__wired) return;
@@ -8408,6 +8429,7 @@
         // since the Research tab's submit handler and the network/Dasha-overlay
         // toggle re-render hooks both still read these module-level vars.
         lastResult = result; lastSb = shadbala;
+        resetOverlayToggles();
         renderSummary(result, name, shadbala);
         renderDashaPicker(result, shadbala);
         initTreeToggle();
